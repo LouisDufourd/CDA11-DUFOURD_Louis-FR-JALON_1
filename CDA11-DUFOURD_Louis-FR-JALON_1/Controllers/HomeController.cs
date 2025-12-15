@@ -18,15 +18,9 @@ namespace Mon_E_commerce.Controllers
             return View();
         }
 
-        public IActionResult Privacy()
+        public IActionResult Search(string searchQuerry)
         {
             return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
 }
