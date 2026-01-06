@@ -22,7 +22,7 @@ main:has(> .card) {
         "description description empty"
         "description description addToCart";
     width: 300px;
-    height: 200px;
+    max-height: 400px;
     overflow: scroll;
     border: 1px solid black;
     border-radius: 5px;
@@ -66,6 +66,6 @@ main:has(> .card) {
 .price {
     grid-area: price;
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
+    justify-content: center;
+    align-items: flex-start;
 }
