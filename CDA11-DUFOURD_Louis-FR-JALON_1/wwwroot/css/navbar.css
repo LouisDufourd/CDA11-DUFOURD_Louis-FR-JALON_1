@@ -1,0 +1,217 @@
+:root {
+    font-size: 1rem;
+}
+
+header {
+    margin:10px;
+}
+
+#top {
+    display: grid;
+    grid-template-columns: 1fr 4fr 1fr;
+    justify-items: center;
+    align-items: center;
+    column-gap: 0px;
+}
+
+.logo {
+    grid-column-start: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    text-decoration: none;
+    color: black;
+    margin-right: auto;
+}
+
+.logo img {
+    width: 32px;
+}
+
+.logo span {
+    font-size: 1.2em;
+}
+
+.pageTitle {
+    justify-self: center;
+    font-size: 2.5em;
+    margin: 0;
+    margin-bottom: 10px;
+}
+
+#burgerButton {
+    background: url("/images/hamburger-32x32.png") no-repeat;
+    margin-left: auto;
+    background-size: 32px;
+    background-position: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+}
+
+#menu {
+    font-size: 1.5em;
+    background-color: white;
+}
+
+#menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#menu a {
+    text-decoration: none;
+    color: black;
+}
+
+#menu a:hover {
+    color: #555;
+}
+
+#menu p {
+    margin: 0;
+}
+
+#menu h2 {
+    margin: 0;
+}
+
+.searchInputs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+}
+
+.searchInputs #filterButton {
+    background: url("/images/settings-32x32.png") no-repeat;
+    background-size: 32px;
+    background-position: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid black;
+    padding: 16px;
+}
+
+.searchInputs #searchButton {
+    background: url("/images/search-interface-32x32.png") no-repeat;
+    background-size: 32px;
+    background-position: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid black;
+    padding: 16px;
+}
+
+.searchInputs #searchBar {
+    font-size: 2rem;
+    height: 40px;
+    width: 100%;
+    border: 1px solid black;
+}
+
+#filters {
+    background-color: white;
+    font-size: 1.5em;
+}
+
+#filters input {
+    width: 24px;
+    height: 24px;
+}
+
+#filters label {
+    font-size:1.1em
+}
+
+#filters .fields {
+    display: flex;
+    flex-direction: row;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+#filters fieldset>div {
+    display: flex;
+    align-items:center;
+    gap:5px
+}
+
+#filters legend {
+    font-size:1.5em;
+}
+
+@media screen and (max-width:768px) {
+
+    #menu nav,
+    #menu section,
+    #menu ul {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #userInfo {
+        border-top: 1px solid #AAA;
+        margin: auto;
+        padding-top: 10px;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        width: 50%;
+    }
+
+    .logo span {
+        display: none;
+    }
+}
+
+
+@media screen and (min-width:769px) {
+    #burgerButton {
+        display: none;
+    }
+
+    #menu nav {
+        display: flex;
+        flex-wrap: nowrap;
+        flex-direction: row;
+        padding: 0px 5px 5px 5px;
+        flex: 1;
+        gap: 10px;
+    }
+
+    #userInfo {
+        font-size: 1.5em;
+        border: 0;
+    }
+
+    #menu ul li:nth-last-child(2) {
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        flex: 1;
+    }
+
+    #menu ul {
+        display: flex;
+        flex: 1;
+        gap: 10px;
+    }
+
+    #top h2 {
+        display: none;
+    }
+    #top p {
+        margin: 0;
+    }
+}
+
+@media screen and (min-width:884px) {
+    .logo span {
+        font-size: 1.5em;
+    }
+}

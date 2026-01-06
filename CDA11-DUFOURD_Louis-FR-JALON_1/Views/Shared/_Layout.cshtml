@@ -3,44 +3,121 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Mon_E_commerce</title>
+    <title>@ViewData["Title"]</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Mon_E_commerce.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/navbar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/card.css" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Mon_E_commerce</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+        <div id="top">
+            <a href="/" class="logo">
+                <img src="/images/dummy-64x64.png" alt="Logo Panier Chic">
+                <span>Panier Chic</span>
+            </a>
+
+            <h1 class="pageTitle">@ViewData["Title"]</h1>
+
+            <button type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"
+                    id="burgerButton"></button>
+        </div>
+
+        <div id="menu" hidden>
+            <nav>
+                <ul>
+                    <li>
+                        <a href="./">Accueil</a>
+                    </li>
+                    <li>
+                        <a href="#connect">Se connecter</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <form asp-controller="Home" asp-action="Recherche" method="get">
+            <div class="searchInputs">
+                <input type="search" name="q" id="searchBar" aria-label="Barre de recherche">
+                <button type="button" aria-label="Ouvre le menu de filtre" aria-controls="filters" aria-expanded="false"
+                        id="filterButton"></button>
+                <input type="submit" aria-label="Lance la recherche" id="searchButton" value="">
             </div>
-        </nav>
+            <div id="filters" hidden>
+                <fieldset>
+                    <legend>Catégories</legend>
+                    <div class="fields">
+                        <div>
+                            <input type="radio" name="categorie" id="voiture" value="voiture">
+                            <label for="voiture">Voiture</label>
+                        </div>
+
+                        <div>
+                            <input type="radio" name="categorie" id="jardin" value="jardin">
+                            <label for="jardin">Jardin</label>
+                        </div>
+
+                        <div>
+                            <input type="radio" name="categorie" id="electronique" value="electronique">
+                            <label for="electronique">Électronique</label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Sens</legend>
+                    <div class="fields">
+                        <div>
+                            <input type="checkbox" name="sens" id="sens" value="asc">
+                            <label for="sens">Descendant</label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Ordonnée par</legend>
+
+                    <div class="fields">
+                        <div>
+                            <input type="radio" name="ordre" id="qte" value="quantity">
+                            <label for="qte">Quantité</label>
+                        </div>
+
+                        <div>
+                            <input type="radio" name="ordre" id="prix" value="price">
+                            <label for="prix">Prix</label>
+                        </div>
+
+                        <div>
+                            <input type="radio" name="ordre" id="date" value="created_at">
+                            <label for="date">Date de création</label>
+                        </div>
+
+                        <div>
+                            <input type="radio" name="ordre" id="reduction" value="discount">
+                            <label for="reduction">Réduction</label>
+                        </div>
+
+                        <div>
+                            <input type="radio" name="ordre" id="nom" value="name">
+                            <label for="nom">Nom</label>
+                        </div>
+
+                        <div>
+                            <input type="radio" name="ordre" id="score" value="sells_score">
+                            <label for="score">Score de vente</label>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+        </form>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2025 - Mon_E_commerce - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+    <script src="~/js/navbar.js"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
