@@ -15,6 +15,10 @@ namespace Mon_E_commerce.Models
         [StringLength(100, ErrorMessage = "Le prénom ne peut pas dépasser 100 charactères")]
         public string Firstname { get; set; }
 
+        [Required]
+        [StringLength(100, ErrorMessage = "Le mot de passe ne peut pas dépasser 100 charactères")]
+        public string Password { get; set; }
+
         [Required(ErrorMessage = "Ce champ est obligatoire")]
         [StringLength(100, ErrorMessage = "L'email ne peut pas dépasser 100 charactères")]
         public string Email { get; set; }
