@@ -1,0 +1,54 @@
+﻿@model ProduitViewModel
+@{
+}
+
+<article>
+    <ul class="carousel">
+        @foreach(var image in Model.Product.Images)
+        {
+            <li>
+                <img src="@image.Url" alt="@image.Alt">
+            </li>
+        }
+    </ul>
+
+    <div class="content">
+        <h2 class="title">@Model.Product.Name</h2>
+
+        <address class="author">
+            <a rel="author" href="/Product/Seller/@Model.Product.Seller">@Model.Product.Seller</a>
+        </address>
+
+        <section class="price">
+            @if (Model.Product.Discount != 0)
+            {
+                <data class="realPrice barred" value="@Model.Product.Price" aria-label="Prix avant réduction">@Model.Product.Price€</data>
+                <data class="reduction" value="@Model.Product.Discount" aria-label="Réduction">@Model.Product.Discount%</data>
+                <data class="reducedPrice" value="@Model.ReducedPrice" aria-label="Prix après réduction">@Model.ReducedPrice€</data>
+            }
+            else
+            {
+                <data class="realPrice" value="@Model.Product.Price" aria-label="Prix avant réduction">@Model.Product.Price€</data>
+                <data class="reduction" value="0" aria-label="Réduction"></data>
+                <data class="reducedPrice" value="0" aria-label="Réduction"></data>
+            }
+        </section>
+
+        <section class="description" aria-labelledby="descTitle">
+            <h3 id="descTitle">Description</h3>
+            <p>
+                @Model.Product.Description
+            </p>
+        </section>
+
+        <button class="button" aria-label="Ajouter NomDuProduit au panier">Ajouter au panier</button>
+
+        @if(Model.User != null)
+        {
+            <data class="delivery" value="@Model.DeliveryDate">@Model.DeliveryDate</data>
+
+            <address class="address" aria-label="Adresse de livraison">@Model.User.Address.ToString()</address>
+        }
+
+    </div>
+</article>

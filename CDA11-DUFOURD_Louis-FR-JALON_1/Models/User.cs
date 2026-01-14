@@ -7,19 +7,23 @@ namespace Mon_E_commerce.Models
         [Required(ErrorMessage = "Ce champ est obligatoire")]
         public int User_id { get; set; }
 
-        [Required(ErrorMessage = "Ce champ est obligatoire")]
+        [Display(Name = "Nom")]
+        [Required(ErrorMessage = "Le nom est obligatoire")]
         [StringLength(100, ErrorMessage = "Le nom ne peut pas dépasser 100 charactères")]
         public string Name { get; set; }
 
-        [Required(ErrorMessage = "Ce champ est obligatoire")]
+        [Display(Name = "Prénom")]
+        [Required(ErrorMessage = "Le prénom est obligatoire")]
         [StringLength(100, ErrorMessage = "Le prénom ne peut pas dépasser 100 charactères")]
         public string Firstname { get; set; }
 
-        [Required]
+        [Display(Name = "Mots de passe")]
+        [Required(ErrorMessage = "Le mots de passe est obligatoire")]
         [StringLength(100, ErrorMessage = "Le mot de passe ne peut pas dépasser 100 charactères")]
         public string Password { get; set; }
 
-        [Required(ErrorMessage = "Ce champ est obligatoire")]
+        [Display(Name = "Email")]
+        [Required(ErrorMessage = "L'email est obligatoire")]
         [StringLength(100, ErrorMessage = "L'email ne peut pas dépasser 100 charactères")]
         public string Email { get; set; }
 

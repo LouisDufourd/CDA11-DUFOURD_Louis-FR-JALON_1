@@ -4,15 +4,17 @@
     ViewData["Title"] = "Home Page";
 }
 
-@foreach (var product in Model)
-{
-    <article class="card">
-        <img src="@product.Images.First().Url" alt="@product.Images.First().Alt" />
-        <h2>@product.Name</h2>
-        <p>
-            @product.Short_desc
-        </p>
-        <data value="@product.Price" class="price">@product.Price€</data>
-        <button type="button">Ajouter au panier</button>
-    </article>
-}
+<div class="mainContainer">
+    @foreach (var product in Model)
+    {
+        <article class="card">
+            <img src="@product.Images.First().Url" alt="@product.Images.First().Alt" />
+            <h2>@product.Name</h2>
+            <p>
+                @product.Short_desc
+            </p>
+            <data value="@product.Price" class="price">@product.Price€</data>
+            <button type="button">Ajouter au panier</button>
+        </article>
+    }
+</div>

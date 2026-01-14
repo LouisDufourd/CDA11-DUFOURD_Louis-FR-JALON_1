@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
     <!--<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />-->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/navbar.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/card.css" />
+    <link rel="stylesheet" href="~/CDA11-DUFOURD_Louis-FR-JALON_1.styles.css" />
 </head>
 <body>
     <header>
@@ -27,11 +27,11 @@
             <nav>
                 <ul>
                     <li>
-                        <a href="./">Accueil</a>
+                        <a href="/">Accueil</a>
                     </li>
                     <li>
-                        <a href="#connect">Se connecter</a>
-                        <a href="/acces/inscription">S'inscire</a>
+                        <a asp-action="Connexion" asp-controller="Acces">Se connecter</a>
+                        <a asp-action="Inscrire" asp-controller="Acces">S'inscire</a>
                     </li>
                 </ul>
             </nav>
