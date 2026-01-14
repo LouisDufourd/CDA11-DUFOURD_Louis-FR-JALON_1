@@ -1,19 +1,18 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Dapper;
-using Npgsql;
-using Mon_E_commerce.ViewModels;
-using Mon_E_commerce.Models;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using System.Security.Claims;
+﻿using Dapper;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Mon_E_commerce.Models;
+using Mon_E_commerce.ViewModels;
+using Npgsql;
+using System.Net;
+using System.Net.Mail;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using System.Net.Mail;
-using System.Net;
 
 namespace Mon_E_commerce.Controllers
 {
@@ -61,7 +60,7 @@ namespace Mon_E_commerce.Controllers
             // Récupération de la clé de chiffrement et du vecteur d'initialisation depuis la configuration
             try
             {
-                _tokenKey = Encoding.ASCII.GetBytes(configuration.GetConnectionString("TokenKey"));
+                _tokenKey = Encoding.ASCII.GetBytes(configuration.GetConnectionString("TokenKey")!);
             }
             catch (ArgumentNullException)
             {
@@ -69,16 +68,16 @@ namespace Mon_E_commerce.Controllers
             }
             try
             {
-                _initializationVector = Encoding.ASCII.GetBytes(configuration.GetConnectionString("InitializationVector"));
+                _initializationVector = Encoding.ASCII.GetBytes(configuration.GetConnectionString("InitializationVector")!);
             }
             catch (ArgumentNullException)
             {
                 throw new InvalidOperationException("Error : Initialization vector not found ! ");
             }
             // Récupération des paramètres du serveur SMTP depuis la configuration
-            _SmtpServerIp = configuration.GetConnectionString("SmtpServer:Ip");
+            _SmtpServerIp = configuration.GetConnectionString("SmtpServer:Ip")!;
             _SmtpServerPort = Convert.ToInt32(configuration.GetConnectionString("SmtpServer:Port"));
-            _SmtpServerPassword = configuration.GetConnectionString("SmtpServer:Password");
+            _SmtpServerPassword = configuration.GetConnectionString("SmtpServer:Password")!;
             if (_SmtpServerIp == null || _SmtpServerPort == 0 || _SmtpServerPassword == null)
             {
                 throw new InvalidOperationException("Error : SMTP server configuration not found ! ");
@@ -100,12 +99,7 @@ namespace Mon_E_commerce.Controllers
         [HttpGet]
         public IActionResult Inscription()
         {
-            var inscriptionViewModel = new InscriptionViewModel();
-            var user = new User();
-            user.Address = new Address();
-            inscriptionViewModel.User = user;
-
-            return View(inscriptionViewModel);
+            return View(new InscriptionViewModel());
         }
 
         /// <summary>
@@ -143,7 +137,7 @@ namespace Mon_E_commerce.Controllers
                 {
 
                     // Exécute la requête et récupère le nombre d'utilisateurs
-                    int nbUtilisateurs = connexion.QuerySingle<int>(query, new { email = utilisateur.User.Email }, transaction: transaction);
+                    int nbUtilisateurs = connexion.QuerySingle<int>(query, new { email = utilisateur.Email }, transaction: transaction);
 
                     // Vérifie si l'email est déjà utilisé
                     if (nbUtilisateurs > 0)
@@ -165,19 +159,17 @@ namespace Mon_E_commerce.Controllers
                         encryptedToken = Convert.ToBase64String(EncryptStringToBytes_Aes(token, myAes.Key, myAes.IV));
                     }
                     // Hache le mot de passe de l'utilisateur
-                    string HashedPassword = PH.HashPassword(utilisateur.User.Email, utilisateur.User.Password);
-
-                    var address = utilisateur.User.Address;
+                    string HashedPassword = PH.HashPassword(utilisateur.Email, utilisateur.Password);
 
                     int addressID = connexion.ExecuteScalar<int>(
                             insertAdressQuery,
                             new
                             {
-                                streetNumber = address.Street_number,
-                                streetName = address.Street_name,
-                                country = address.Country,
-                                postcode = address.Postcode,
-                                city = address.City
+                                streetNumber = utilisateur.Street_number,
+                                streetName = utilisateur.Street_name,
+                                country = utilisateur.Country,
+                                postcode = utilisateur.Postcode,
+                                city = utilisateur.City
                             },
                             transaction
                         );
@@ -185,11 +177,12 @@ namespace Mon_E_commerce.Controllers
                     // Exécute la requête d'insertion et récupère le nombre de lignes affectées
                     int RowsAffected = connexion.Execute(
                             insertUserQuery,
-                            new { 
-                                nom = utilisateur.User.Name, 
-                                prenom = utilisateur.User.Firstname, 
-                                email = utilisateur.User.Email, 
-                                password = HashedPassword, 
+                            new
+                            {
+                                nom = utilisateur.Name,
+                                prenom = utilisateur.Firstname,
+                                email = utilisateur.Email,
+                                password = HashedPassword,
                                 token = encryptedToken,
                                 address = addressID
                             },
@@ -198,42 +191,24 @@ namespace Mon_E_commerce.Controllers
                     if (RowsAffected == 1)
                     {
                         // Création du lien de confirmation d'email
-                        UriBuilder builder = new UriBuilder();
-                        if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
-                        {
-                            builder.Scheme = "http";
-                        }
-                        else
-                        {
-                            builder.Scheme = "https";
-                        }
-                        builder.Host = _ApplicationUrl;
-                        builder.Port = _ApplicationPort;
-                        builder.Path = $"/Acces/ConfirmEmail";
-                        builder.Query = $"email={Uri.EscapeDataString(utilisateur.User.Email)}&token={Uri.EscapeDataString(encryptedToken)}";
+                        UriBuilder builder = CreateBuilder(
+                            $"/Acces/ConfirmEmail",
+                            $"email={Uri.EscapeDataString(utilisateur.Email)}&token={Uri.EscapeDataString(encryptedToken)}"
+                        );
 
-                        // Envoi de l'email de confirmation
-                        var mail = new MailMessage();
-                        mail.From = new MailAddress(_SenderEmail);
-                        mail.To.Add(new MailAddress(utilisateur.User.Email));
-                        mail.Subject = "Confirmation de votre adresse email";
-                        mail.Body = "<a href=\"" + builder.Uri.ToString() + "\">Confirmer votre email</a>";
-                        mail.IsBodyHtml = true;
-
-                        using (var smtp = new SmtpClient(_SmtpServerIp, _SmtpServerPort))
+                        try
                         {
-                            smtp.Credentials = new NetworkCredential(_SenderEmail, _SmtpServerPassword);
-                            smtp.EnableSsl = false;
-                            try
-                            {
-                                smtp.Send(mail);
-                            }
-                            catch (Exception e)
-                            {
-                                transaction.Rollback();
-                                ViewData[ValidateMessageKey] = "Erreur lors du processus d'inscription, veuillez réessayer.";
-                                return View(utilisateur); // Retourne la vue avec l'erreur
-                            }
+                            sendMail(
+                                utilisateur.Email,
+                                "Confirmation de votre adresse email",
+                                $"<a href=\"{builder.Uri.ToString()}\">Confirmer votre email</a>"
+                            );
+                        }
+                        catch (Exception e)
+                        {
+                            transaction.Rollback();
+                            ViewData[ValidateMessageKey] = $"Erreur lors du processus d'inscription, veuillez réessayer.\n{e.Message}";
+                            return View(utilisateur); // Retourne la vue avec l'erreur
                         }
                         transaction.Commit();
                         // Si l'insertion réussit, affiche un message de succès
@@ -249,6 +224,162 @@ namespace Mon_E_commerce.Controllers
                     }
                 }
             }
+        }
+
+        public IActionResult ConfirmEmail([FromQuery] string email, [FromQuery] string token)
+        {
+            string query = "SELECT count(*) FROM users  WHERE email like @email AND email_verification_token like @token and email_verified is false";
+            int res;
+            using (var connexion = new NpgsqlConnection(_connexionString))
+            {
+                res = connexion.ExecuteScalar<int>(query, new { token = token, email = email });
+                if (res != 1)
+                {
+                    return BadRequest();
+                }
+                else
+                {
+                    string updateQuery = "UPDATE users SET email_verified=true WHERE email like @email AND email_verification_token like @token AND email_verified is false";
+                    res = connexion.Execute(updateQuery, new { token = token, email = email });
+                    if (res == 1)
+                    {
+                        TempData[ValidateMessageKey] = "Votre adresse email a été confirmée avec succès. Vous pouvez maintenant vous connecter.";
+                        return RedirectToAction("Connexion");
+                    }
+                    else
+                    {
+                        return BadRequest();
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Envoie le formulaire de connexion
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        public IActionResult Connexion()
+        {
+            var viewModel = new ConnexionViewModel();
+            
+            return View(viewModel);
+        }
+
+        [HttpPost]
+
+        public async Task<IActionResult> Connexion([FromForm] ConnexionViewModel viewModel, [FromForm] string? ReturnUrl = null)
+        {
+            // Vérifie si le modèle est valide
+            if (!ModelState.IsValid)
+            {
+                ViewData[ValidateMessageKey] = "Email ou mot de passe invalide.";
+                return View(viewModel);
+            }
+
+            // Requête pour récupérer l'utilisateur et son rôle
+
+            string query = "SELECT user_id, email, name, firstname, password FROM users WHERE email = @email";
+            using (var connexion = new NpgsqlConnection(_connexionString))
+            {
+                User utilisateurDB;
+                try
+                {
+                    // Exécute la requête et mappe les résultats aux objets Utilisateur et Role
+                    utilisateurDB = connexion.QuerySingle<User>(query, new { email = viewModel.Email });
+                }
+                catch (InvalidOperationException)
+                {
+                    // Si l'utilisateur n'existe pas
+                    ViewData[ValidateMessageKey] = "Email ou mot de passe incorrect.";
+
+                    return View();
+                }
+
+                // Vérifie si le mot de passe correspond au hash stocké en base de données
+
+                if (PH.VerifyHashedPassword(viewModel.Email, utilisateurDB.Password!, viewModel.Password) == PasswordVerificationResult.Success)
+                {
+
+                    // Crée les claims (données) de l'utilisateur authentifié
+
+                    List<Claim> claims = new List<Claim>()
+                    {
+
+                        new Claim(ClaimTypes.Email, viewModel.Email),
+
+                        new Claim(ClaimTypes.NameIdentifier, utilisateurDB.User_id.ToString()),
+
+                        new Claim(ClaimTypes.Name, utilisateurDB.Name!),
+                    };
+
+                    if (utilisateurDB.Admin == true)
+                    {
+                        claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+                    }
+                    else
+                    {
+                        claims.Add(new Claim(ClaimTypes.Role, "User"));
+                    }
+
+                    // Crée une identité à partir des claims
+
+                    ClaimsIdentity claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+                    // Configure les propriétés de l'authentification
+
+                    AuthenticationProperties properties = new AuthenticationProperties()
+                    {
+                        AllowRefresh = true,
+                    };
+
+                    // Crée le cookie d'authentification et connecte l'utilisateur
+
+                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity), properties);
+
+                    // Redirige vers l'URL de retour ou vers la page d'accueil
+
+                    if (!string.IsNullOrEmpty(ReturnUrl))
+                    {
+                        return Redirect(ReturnUrl);
+                    }
+                    return RedirectToAction("Index", "Home");
+                }
+
+                else
+                {
+                    ViewData["ValidateMessage"] = "Email ou mot de passe incorrect.";
+
+                    return View();
+
+                }
+
+            }
+
+        }
+
+        /// <summary>
+
+        /// Déconnecte l'utilisateur
+
+        /// </summary>
+
+        /// <returns></returns>
+
+        [Authorize] // Restreint l'accès à cette action aux utilisateurs authentifiés uniquement
+
+        public async Task<IActionResult> Deconnexion()
+
+        {
+
+            // Supprime le cookie d'authentification et déconnecte l'utilisateur
+
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            // Redirige l'utilisateur vers la page de connexion
+
+            return RedirectToAction("Connexion", "Acces");
+
         }
 
         static byte[] EncryptStringToBytes_Aes(string plainText, byte[] Key, byte[] IV)
@@ -290,6 +421,42 @@ namespace Mon_E_commerce.Controllers
 
             // Return the encrypted bytes from the memory stream.
             return encrypted;
+        }
+
+        private void sendMail(string receiverEmail, string subject, string body)
+        {
+            var mail = new MailMessage();
+            mail.From = new MailAddress(_SenderEmail);
+            mail.To.Add(new MailAddress(receiverEmail));
+            mail.Subject = subject;
+            mail.Body = body;
+            mail.IsBodyHtml = true;
+
+            using (var smtp = new SmtpClient(_SmtpServerIp, _SmtpServerPort))
+            {
+                smtp.Credentials = new NetworkCredential(_SenderEmail, _SmtpServerPassword);
+                smtp.EnableSsl = false;
+                smtp.Send(mail);
+            }
+        }
+
+        private UriBuilder CreateBuilder(string path, string query)
+        {
+            UriBuilder builder = new UriBuilder();
+            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+            {
+                builder.Scheme = "http";
+            }
+            else
+            {
+                builder.Scheme = "https";
+            }
+            builder.Host = _ApplicationUrl;
+            builder.Port = _ApplicationPort;
+            builder.Path = path;
+            builder.Query = query;
+
+            return builder;
         }
     }
 }

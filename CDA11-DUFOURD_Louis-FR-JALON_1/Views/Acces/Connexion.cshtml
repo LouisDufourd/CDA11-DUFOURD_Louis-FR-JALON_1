@@ -1,0 +1,39 @@
+﻿@model ConnexionViewModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+@if (ViewData.ContainsKey("ValidateMessage"))
+{
+    <p class="text-danger">@ViewData["ValidateMessage"]</p>
+}
+@if (TempData.ContainsKey("ValidateMessage"))
+{
+    <p class="text-danger">@TempData["ValidateMessage"]</p>
+}
+<h2>Connexion</h2>
+
+<form asp-action="Connexion" asp-controller="Acces" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="form-group">
+        <label asp-for="@Model.Email"></label>
+        <input asp-for="@Model.Email" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label asp-for="@Model.Password"></label>
+        <input asp-for="@Model.Password" class="form-control" type="password" />
+    </div>
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">Se connecter</button>
+    </div>
+    @if (Context.Request.Query.ContainsKey("ReturnURL"))
+    {
+        <input type="hidden" name="ReturnURL" value="@Context.Request.Query["ReturnURL"]">
+    }
+</form>
+<a asp-action="Inscription" asp-controller="Acces">S'inscire</a>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

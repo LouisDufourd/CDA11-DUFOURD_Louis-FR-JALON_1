@@ -17,18 +17,22 @@ html {
     min-height: 100%;
 }
 
+:root, head, body {
+    font-size: 1rem;
+}
+
 body {
     margin-bottom: 60px;
 }
 
 .container {
     margin: 0px;
-    width: fit-content;
     height: fit-content
 }
 
 main {
-    width: 100vw;
+    max-width:100vw;
+    min-width: fit-content;
 }
 
 * {
@@ -36,9 +40,29 @@ main {
 }
 
 a, a * {
-    cursor: pointer
+    cursor: pointer;
+    font-size: 1em;
 }
 
-.container {
-    width:fit-content
+.text-danger ul {
+    padding:10px;
+    margin: 10px;
+    background-color: #FF000030;
+    border: 1px dotted black;
+    border-radius: 5px;
+}
+
+.text-danger li {
+    text-align:center;
+    list-style: none;
+    width: inherit;
+}
+
+.center {
+    display:flex;
+    justify-content:center;
+}
+
+a {
+    color:blue;
 }

@@ -1,4 +1,12 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿var array = document.querySelector('.text-danger ul li');
 
-// Write your JavaScript code.
+if (array.style.display === 'none') {
+    array.parentElement.style.display = 'none';
+}
+
+document.querySelector('.validation').addEventListener('click', () => {
+    if (array.style.display === 'none') {
+        array.parentElement.style.display = 'none';
+        array.parentElement.style.display = 'block';
+    }
+})

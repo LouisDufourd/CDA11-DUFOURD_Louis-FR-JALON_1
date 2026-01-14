@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Inscription";
 }
+
 @if (ViewData.ContainsKey("ValidateMessage"))
 {
     <p>@ViewData["ValidateMessage"]</p>
@@ -11,64 +12,55 @@
 {
     <p>@TempData["ValidateMessage"]</p>
 }
-<h2>Inscription</h2>
 
 <form asp-action="Inscription" asp-controller="Acces" method="post">
-    <div class="form-group">
-        <label asp-for="@Model.User.Name"></label>
-        <input asp-for="@Model.User.Name" class="form-control" />
-        <span for="@Model.User.Name" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="@Model.User.Firstname"></label>
-        <input asp-for="@Model.User.Firstname" class="form-control" />
-        <span for="@Model.User.Firstname" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="@Model.User.Email"></label>
-        <input asp-for="@Model.User.Email" class="form-control" />
-        <span for="@Model.User.Email" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="@Model.User.Password"></label>
-        <input asp-for="@Model.User.Password" class="form-control" type="password" />
-        <span for="@Model.User.Password" class="text-danger"></span>
-    </div>
-    <div class="form-group">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="form">
+
+        <label asp-for="@Model.Name"></label>
+        <input asp-for="@Model.Name" class="form-control" />
+
+        <label asp-for="@Model.Firstname"></label>
+        <input asp-for="@Model.Firstname" class="form-control" />
+
+        <label asp-for="@Model.Email"></label>
+        <input asp-for="@Model.Email" class="form-control" />
+
+        <label asp-for="@Model.Password"></label>
+        <input asp-for="@Model.Password" class="form-control" type="password" />
+
         <label asp-for="@Model.ConfirmMotDePasse"></label>
         <input asp-for="@Model.ConfirmMotDePasse" class="form-control" type="password" />
-        <span for="@Model.ConfirmMotDePasse" class="text-danger"></span>
+
+        <label asp-for="@Model.Street_number"></label>
+        <input asp-for="@Model.Street_number" class="form-control" type="text" />
+
+        <label asp-for="@Model.Street_name"></label>
+        <input asp-for="@Model.Street_name" class="form-control" type="text" />
+
+        <label asp-for="@Model.City"></label>
+        <input asp-for="@Model.City" class="form-control" type="text" />
+
+        <label asp-for="@Model.Postcode"></label>
+        <input asp-for="@Model.Postcode" class="form-control" type="text" />
+
+        <label asp-for="@Model.Country"></label>
+        <input asp-for="@Model.Country" class="form-control" type="text" />
+
+        <button type="submit" class="validation">S'inscrire</button>
     </div>
-    <div class="form-group">
-        <label asp-for="@Model.User.Address.Street_number"></label>
-        <input asp-for="@Model.User.Address.Street_number" class="form-control" type="text"/>
-        <span for="@Model.User.Address.Street_number" class="text-danger"></span>
+    <div>
+        <input asp-for="@Model.CGV" class="form-control" type="checkbox" />
+        <label asp-for="@Model.CGV">J'accepte les <a href="/cgv"> conditions générales de ventes</a></label>
     </div>
-    <div class="form-group">
-        <label asp-for="@Model.User.Address.Street_name"></label>
-        <input asp-for="@Model.User.Address.Street_name" class="form-control" type="text" />
-        <span for="@Model.User.Address.Street_name" class="text-danger"></span>
+    <div>
+        <input asp-for="@Model.RGPD" class="form-control" type="checkbox" />
+        <label asp-for="@Model.RGPD">J'accepte le <a href="/rgpd">règlement général sur la protection des données</a></label>
     </div>
-    <div class="form-group">
-        <label asp-for="@Model.User.Address.City"></label>
-        <input asp-for="@Model.User.Address.City" class="form-control" type="text" />
-        <span for="@Model.User.Address.City" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="@Model.User.Address.Postcode"></label>
-        <input asp-for="@Model.User.Address.Postcode" class="form-control" type="text" />
-        <span for="@Model.User.Address.Postcode" class="text-danger"></span>
-    </div>
-    <div class="form-group">
-        <label asp-for="@Model.User.Address.Country"></label>
-        <input asp-for="@Model.User.Address.Country" class="form-control" type="text" />
-        <span for="@Model.User.Address.Country" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">S'inscrire</button>
 </form>
+    
+<a class="center" asp-action="Connexion" asp-controller="Acces">Se connecter</a>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }
