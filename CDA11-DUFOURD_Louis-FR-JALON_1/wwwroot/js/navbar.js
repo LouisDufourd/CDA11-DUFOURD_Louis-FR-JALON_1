@@ -2,8 +2,9 @@ const burgerButton = document.getElementById('burgerButton')
 const filterButton = document.getElementById('filterButton')
 const sensCheckbox = document.getElementById('sens')
 
-let wasBigger = window.outerWidth > 769;
-resize();
+let wasBigger = window.outerWidth > 769
+resize()
+getUserNames()
 
 burgerButton.addEventListener('click', () => navbar())
 filterButton.addEventListener('click', () => filter())
@@ -38,20 +39,34 @@ function sens() {
 
 function resize() {
     const menu = document.getElementById('menu')
-    const userInfo = document.getElementById('userInfo')
-    const top = document.getElementById('top')
     if (window.outerWidth > 769) {
-        menu.hidden = false;
-        wasBigger = true;
-        if(userInfo !== null) {
-            top.appendChild(userInfo)
-        }
+        menu.hidden = false
+        wasBigger = true
     }
     else if (wasBigger && window.outerWidth <= 768) {
-        menu.hidden = true;
-        wasBigger = false;
-        if(userInfo !== null) {
-            menu.appendChild(userInfo)
+        menu.hidden = true
+        wasBigger = false
+    }
+}
+
+async function getUserNames() {
+    const firstname = document.getElementById('userFirstname')
+    const lastname = document.getElementById('userLastname')
+    const userId = document.getElementById('userId')
+    const currentUrl = new URL(document.URL)
+    const url = 'https://' + currentUrl.hostname + ':' + currentUrl.port + '/Acces/GetUsernames/' + userId.value
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Response status: ${response.status}`);
         }
+
+        const result = await response.json();
+
+        firstname.innerText = result.firstname
+        lastname.innerText = result.lastname
+    } catch (error) {
+        console.error(error.message);
     }
 }
