@@ -121,7 +121,7 @@ namespace Mon_E_commerce.Controllers
             string insertUserQuery = """
                 INSERT INTO users 
                 (name, firstname, email, password, email_verification_token, admin, address_id_fk) 
-                VALUES (@nom, @prenom, @email, @password, @token, true, @address)
+                VALUES (@nom, @prenom, @email, @password, @token, false, @address)
                 """;
             string insertAdressQuery = """
                 insert into addresses 
@@ -279,7 +279,7 @@ namespace Mon_E_commerce.Controllers
 
             // Requête pour récupérer l'utilisateur et son rôle
 
-            string query = "SELECT user_id, email, name, firstname, password FROM users WHERE email = @email";
+            string query = "SELECT user_id, email, name, firstname, password, admin FROM users WHERE email = @email";
             using (var connexion = new NpgsqlConnection(_connexionString))
             {
                 User utilisateurDB;
@@ -308,12 +308,10 @@ namespace Mon_E_commerce.Controllers
 
                         new Claim(ClaimTypes.Email, viewModel.Email),
 
-                        new Claim(ClaimTypes.NameIdentifier, utilisateurDB.User_id.ToString()),
-
-                        new Claim(ClaimTypes.Name, utilisateurDB.Name!),
+                        new Claim(ClaimTypes.Name, utilisateurDB.User_id.ToString())
                     };
 
-                    if (utilisateurDB.Admin == true)
+                    if (utilisateurDB.Admin)
                     {
                         claims.Add(new Claim(ClaimTypes.Role, "Admin"));
                     }
@@ -380,6 +378,24 @@ namespace Mon_E_commerce.Controllers
 
             return RedirectToAction("Connexion", "Acces");
 
+        }
+
+        public IActionResult GetUserNames(int id)
+        {
+            string query = "select name, firstname from users where user_id = @id";
+            User user;
+            using (var connexion = new NpgsqlConnection(_connexionString))
+            {
+                try
+                {
+                    user = connexion.QuerySingle<User>(query, new { id = id});
+                } catch (Exception e)
+                {
+                    return Json(e.Message);
+                }
+            }
+
+            return Json(new { lastname = user.Name, firstname = user.Firstname });
         }
 
         static byte[] EncryptStringToBytes_Aes(string plainText, byte[] Key, byte[] IV)

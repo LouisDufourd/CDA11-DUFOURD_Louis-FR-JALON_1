@@ -26,15 +26,41 @@
         <div id="menu" hidden>
             <nav>
                 <ul>
-                    <li>
-                        <a href="/">Accueil</a>
-                    </li>
-                    <li>
-                        <a asp-action="Connexion" asp-controller="Acces">Se connecter</a>
-                        <a asp-action="Inscrire" asp-controller="Acces">S'inscire</a>
-                    </li>
+                    <li><a asp-action="Index" asp-controller="Home">Accueil</a></li>
+
+                    @if(User.Identity.IsAuthenticated)
+                    {
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li><a href="#">Gestion des produits</a></li>
+                            <li><a href="#">Gestion des utilisateurs</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-action="Index" asp-controller="Commandes">Mes commandes</a></li>
+                            <li><a asp-action="Index" asp-controller="Panier">Mon panier</a></li>
+                        }
+                            <li class="logout"><a asp-action="Deconnexion" asp-controller="Acces">Se déconnecter</a></li>
+                    }
+                    else
+                    {
+                        <li><a asp-action="Connexion" asp-controller="Acces">Se connecter</a></li>
+                    }
                 </ul>
             </nav>
+
+            @if (User.Identity.IsAuthenticated)
+            {
+                <div id="userInfo">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <p>Administrateur</p>
+                    }
+                    <p id="userLastname"></p>
+                    <p id="userFirstname"></p>
+                    <data id="userId" value="@User.Identity.Name"></data>
+                </div>
+            }
         </div>
 
         <form asp-controller="Home" asp-action="Recherche" method="get">
