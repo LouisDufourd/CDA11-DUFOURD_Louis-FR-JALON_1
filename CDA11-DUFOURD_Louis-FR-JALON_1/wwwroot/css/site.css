@@ -1,4 +1,4 @@
-html {
+﻿html {
     font-size: 14px;
 }
 
@@ -31,7 +31,7 @@ body {
 }
 
 main {
-    max-width:100vw;
+    max-width: 100vw;
     min-width: fit-content;
 }
 
@@ -45,7 +45,7 @@ a, a * {
 }
 
 .text-danger ul {
-    padding:10px;
+    padding: 10px;
     margin: 10px;
     background-color: #FF000030;
     border: 1px dotted black;
@@ -53,16 +53,168 @@ a, a * {
 }
 
 .text-danger li {
-    text-align:center;
+    text-align: center;
     list-style: none;
     width: inherit;
 }
 
 .center {
-    display:flex;
-    justify-content:center;
+    display: flex;
+    justify-content: center;
 }
 
 a {
-    color:blue;
+    color: blue;
+}
+
+    a.product {
+        color: black;
+        text-decoration: none;
+    }
+
+    .data th,
+    .data td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        width: fit-content;
+        text-align: center;
+    }
+
+.data .action p {
+    margin: 0;
+}
+
+.data {
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    font-family: Arial;
+    font-size: 1.5em;
+}
+
+    .data table {
+        max-width: 100%;
+        table-layout: auto;
+    }
+
+    .data input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-color: #e0e0e0;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        cursor: pointer;
+        position: relative;
+        margin: 10px;
+    }
+
+        /* Change the background color when checkbox is checked */
+        .data input[type="checkbox"]:checked {
+            background-color: #4CAF50;
+            border: 1px solid #4CAF50;
+        }
+
+            /* Add a check mark when checked */
+            .data input[type="checkbox"]:checked::after {
+                content: "✓";
+                color: white;
+                font-weight: bolder;
+                position: absolute;
+                left: 5px;
+                top: 1px;
+                width: 6px;
+                height: 12px;
+            }
+
+        .data input[type="checkbox"]:not(:checked)::after {
+            content: "X";
+            color: white;
+            text-align: center;
+            font-weight: bolder;
+            position: absolute;
+            left: 5px;
+            top: 1px;
+            width: 6px;
+            height: 12px;
+        }
+
+        .data input[type="checkbox"]:not(:checked) {
+            background-color: red;
+            border-color: red;
+        }
+
+    .data span {
+        display: none;
+    }
+
+    .data .action a {
+        text-decoration: none;
+        color: black;
+    }
+
+@media screen and (max-width:1440px) {
+    .data thead {
+        display: none
+    }
+
+    .data tbody {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .data tr {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid black;
+        border-radius: 5px;
+        width: 90%;
+    }
+
+    .data span {
+        display: block;
+    }
+
+    .data th,
+    .data td {
+        display: flex;
+        align-items:center;
+        border: none;
+        text-align: left;
+        padding: 2px;
+    }
+
+    .data input[type="checkbox"] {
+        margin: 2px;
+    }
+
+    .data .action {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .data .action a {
+        font-size: 1.2em;
+        text-decoration: none;
+        color: black;
+        border: 1px solid black;
+        border-radius: 5px;
+        padding: 5px;
+        margin: 5px;
+    }
+}
+
+.product.button {
+    grid-area: button;
+    font-size: 1.5em;
+    color: black;
+    border: 1px solid black;
+    border-radius: 5px;
+    text-align: center;
 }

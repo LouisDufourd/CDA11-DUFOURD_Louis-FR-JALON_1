@@ -1,0 +1,56 @@
+﻿@model List<User>
+@{
+}
+
+<div class="data">
+    <table>
+        <thead>
+            <tr>
+                <th>Id utilisateur</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Email</th>
+                <th>Addresse</th>
+                <th>Date de création</th>
+                <th>Administrateur</th>
+                <th>Email verifier</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in @Model)
+            {
+                <tr>
+                    <td>@user.User_id</td>
+                    <td>@user.Name</td>
+                    <td>@user.Firstname</td>
+                    <td>@user.Email</td>
+                    <td>@user.Address.Street_number @user.Address.Street_name, @user.Address.Postcode @user.Address.City, @user.Address.Country</td>
+                    <td>@user.Created_at</td>
+                    @if (user.Admin)
+                    {
+                        <td><span>Administateur : </span><input type="checkbox" checked disabled /></td>
+                    }
+                    else
+                    {
+                        <td><span>Administateur : </span><input type="checkbox" disabled /></td>
+                    }
+
+                    @if (user.Email_Verified)
+                    {
+                        <td><span>Email verifier : </span><input type="checkbox" checked disabled /></td>
+                    }
+                    else
+                    {
+                        <td><span>Email verifier : </span><input type="checkbox" disabled /></td>
+                    }
+                    <td class="action">
+                        <a asp-action="Detail" asp-controller="Utilisateurs" asp-route-id="@user.User_id"><p>Detail</p></a>
+                        <a asp-action="Modifier" asp-controller="Utilisateurs" asp-route-id="@user.User_id"><p>Modifier</p></a>
+                        <a asp-action="Suprimer" asp-controller="Utilisateurs" asp-route-id="@user.User_id"><p>Supprimer</p></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

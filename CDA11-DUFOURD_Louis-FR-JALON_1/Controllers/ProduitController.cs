@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mon_E_commerce.Models;
 using Mon_E_commerce.ViewModels;
@@ -15,10 +16,10 @@ namespace Mon_E_commerce.Controllers
             _connexionString = configuration.GetConnectionString("Database")!;
         }
 
-        public IActionResult Index([FromQuery] int id)
+        public IActionResult Index(int id)
         {
             string query = """
-                select description, discount, name, price, seller, quantity, image_id, alt, url
+                select product_id, description, discount, name, price, seller, quantity, image_id, alt, url
                 from products p
                 join images i on p.product_id = i.product_id_fk
                 where p.product_id = @id
@@ -62,11 +63,13 @@ namespace Mon_E_commerce.Controllers
             return View(viewModel);
         }
 
+        [Authorize(Roles = "Admin")]
         public IActionResult Modifier(int id)
         {
             return View();
         }
 
+        [Authorize(Roles = "Admin")]
         public IActionResult Ajouter()
         {
             return View();

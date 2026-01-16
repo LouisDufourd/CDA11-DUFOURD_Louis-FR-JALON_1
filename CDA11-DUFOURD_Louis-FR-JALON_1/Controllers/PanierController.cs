@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Mon_E_commerce.Controllers
 {
     public class PanierController : Controller
     {
+        [Authorize(Roles = "User")]
         public IActionResult Index()
         {
             return View();

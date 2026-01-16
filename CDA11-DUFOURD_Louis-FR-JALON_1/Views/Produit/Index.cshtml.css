@@ -1,6 +1,4 @@
 ﻿article {
-    max-width: 100vw;
-    width: fit-content;
     overflow: hidden;
 }
 
@@ -62,7 +60,6 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(9,auto);
-    /* grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr; */
 
     gap: 0px 0px;
     grid-auto-flow: row;
@@ -87,9 +84,13 @@ h3 {
     font-size: 1.2em;
 }
 
-.button {
+.product.button a {
     grid-area: button;
     font-size: 1.5em;
+    color: black;
+    border: 1px solid black;
+    border-radius: 5px;
+    text-align: center;
 }
 
 .address {

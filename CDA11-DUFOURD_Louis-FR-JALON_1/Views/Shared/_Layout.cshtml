@@ -32,8 +32,8 @@
                     {
                         @if (User.IsInRole("Admin"))
                         {
-                            <li><a href="#">Gestion des produits</a></li>
-                            <li><a href="#">Gestion des utilisateurs</a></li>
+                            <li><a asp-action="Produits" asp-controller="Gestion">Gestion des produits</a></li>
+                            <li><a asp-action="Utilisateurs" asp-controller="Gestion">Gestion des utilisateurs</a></li>
                         }
                         else
                         {

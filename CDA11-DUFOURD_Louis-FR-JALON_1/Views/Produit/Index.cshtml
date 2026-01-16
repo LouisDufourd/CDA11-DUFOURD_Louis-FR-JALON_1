@@ -4,7 +4,7 @@
 
 <article>
     <ul class="carousel">
-        @foreach(var image in Model.Product.Images)
+        @foreach (var image in Model.Product.Images)
         {
             <li>
                 <img src="@image.Url" alt="@image.Alt">
@@ -41,9 +41,25 @@
             </p>
         </section>
 
-        <button class="button" aria-label="Ajouter NomDuProduit au panier">Ajouter au panier</button>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Modifier"
+               asp-controller="Produit"
+               asp-route-id="@Model.Product.Product_id"
+               class="product button"
+            aria-label="lien pour modifier le produit @Model.Product.Name">Modifier</a>
+        }
+        else
+        {
 
-        @if(Model.User != null)
+            <a asp-action="Ajouter"
+               asp-controller="Panier"
+               asp-route-id="@Model.Product.Product_id"
+               class="product button"
+               aria-label="Ajouter @Model.Product.Name au panier">Ajouter au panier</a>
+        }
+
+        @if (Model.User != null)
         {
             <data class="delivery" value="@Model.DeliveryDate">@Model.DeliveryDate</data>
 

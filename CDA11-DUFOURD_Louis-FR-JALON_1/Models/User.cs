@@ -30,6 +30,7 @@ namespace Mon_E_commerce.Models
         public DateTime Created_at { get; set; }
 
         public bool Admin { get; set; }
+        public bool Email_Verified { get; set; }
 
         [Required(ErrorMessage = "Ce champ est obligatoire")]
         public Address Address { get; set; }
