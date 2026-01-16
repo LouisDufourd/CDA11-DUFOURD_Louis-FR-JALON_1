@@ -45,9 +45,8 @@
                         <td><span>Email verifier : </span><input type="checkbox" disabled /></td>
                     }
                     <td class="action">
-                        <a asp-action="Detail" asp-controller="Utilisateurs" asp-route-id="@user.User_id"><p>Detail</p></a>
-                        <a asp-action="Modifier" asp-controller="Utilisateurs" asp-route-id="@user.User_id"><p>Modifier</p></a>
-                        <a asp-action="Suprimer" asp-controller="Utilisateurs" asp-route-id="@user.User_id"><p>Supprimer</p></a>
+                        <a asp-action="Modifier" asp-controller="Utilisateur" asp-route-id="@user.User_id"><p>Modifier</p></a>
+                        <a asp-action="Suprimer" asp-controller="Utilisateur" asp-route-id="@user.User_id"><p>Supprimer</p></a>
                     </td>
                 </tr>
             }

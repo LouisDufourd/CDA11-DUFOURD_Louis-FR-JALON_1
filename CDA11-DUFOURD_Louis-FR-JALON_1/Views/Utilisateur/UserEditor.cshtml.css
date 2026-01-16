@@ -1,0 +1,23 @@
+﻿.form {
+    display: grid;
+    row-gap: 10px;
+    margin: 10px;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    grid-template-areas:
+        ". ." 
+        ". ." 
+        ". ." 
+        ". ." 
+        ". ." 
+        ". ." 
+        ". ." 
+        ". ." 
+        "validation validation";
+    align-content: center;
+}
+
+.validation {
+    grid-area: validation;
+    font-size: 1em;
+}

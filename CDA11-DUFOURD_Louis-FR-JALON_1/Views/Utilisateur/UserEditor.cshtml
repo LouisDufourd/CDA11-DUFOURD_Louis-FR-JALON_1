@@ -1,0 +1,39 @@
+﻿@model UserEditorViewModel;
+
+@{
+
+}
+
+<form asp-action="Modifier" asp-controller="Utilisateur" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="form">
+
+        <label asp-for="@Model.Name"></label>
+        <input asp-for="@Model.Name" class="form-control" />
+
+        <label asp-for="@Model.Firstname"></label>
+        <input asp-for="@Model.Firstname" class="form-control" />
+
+        <label asp-for="@Model.Admin"></label>
+        <input asp-for="@Model.Admin" class="form-control" type="checkbox"/>
+
+        <label asp-for="@Model.Street_number"></label>
+        <input asp-for="@Model.Street_number" class="form-control"/>
+
+        <label asp-for="@Model.Street_name"></label>
+        <input asp-for="@Model.Street_name" class="form-control"/>
+
+        <label asp-for="@Model.City"></label>
+        <input asp-for="@Model.City" class="form-control"/>
+
+        <label asp-for="@Model.Postcode"></label>
+        <input asp-for="@Model.Postcode" class="form-control"/>
+
+        <label asp-for="@Model.Country"></label>
+        <input asp-for="@Model.Country" class="form-control"/>
+
+        <button type="submit" class="validation">Modifier</button>
+    </div>
+    <input type="hidden" asp-for="@Model.User_id"/>
+    <input type="hidden" asp-for="@Model.Address_id"/>
+</form>
