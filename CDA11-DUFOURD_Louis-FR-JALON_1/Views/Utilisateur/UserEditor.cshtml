@@ -1,7 +1,16 @@
 ﻿@model UserEditorViewModel;
 
 @{
+    ViewData["Title"] = "Modifier";
+}
 
+@if (ViewData.ContainsKey("ValidateMessage"))
+{
+    <p>@ViewData["ValidateMessage"]</p>
+}
+@if (TempData.ContainsKey("ValidateMessage"))
+{
+    <p>@TempData["ValidateMessage"]</p>
 }
 
 <form asp-action="Modifier" asp-controller="Utilisateur" method="post">
@@ -35,5 +44,6 @@
         <button type="submit" class="validation">Modifier</button>
     </div>
     <input type="hidden" asp-for="@Model.User_id"/>
-    <input type="hidden" asp-for="@Model.Address_id"/>
 </form>
+
+<a asp-action="Reinitialiser" asp-controller="Acces" asp-route-id="@Model.User_id" class="center">Réinitialiser le mots de passe</a>

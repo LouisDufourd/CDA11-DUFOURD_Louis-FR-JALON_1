@@ -20,9 +20,6 @@ namespace Mon_E_commerce.ViewModels
         [Display(Name="Administrateur")]
         public bool Admin { get; set; }
 
-        [Required(ErrorMessage = "Ce champ est obligatoire")]
-        public int Address_id { get; set; }
-
         [Display(Name = "Numéro de rue")]
         [Required(ErrorMessage = "Le numéro de rue est obligatoire")]
         [StringLength(10, ErrorMessage = "Le numéro de la rue ne peut pas dépasser 10 charactères")]

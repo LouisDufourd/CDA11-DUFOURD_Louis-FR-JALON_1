@@ -9,7 +9,9 @@ namespace Mon_E_commerce.Controllers
 {
     public class UtilisateurController : Controller
     {
-        string _connexionString;
+
+        private const string ValidateMessageKey = "ValidateMessage";
+        private string _connexionString;
 
         public UtilisateurController(IConfiguration configuration)
         {
@@ -23,7 +25,6 @@ namespace Mon_E_commerce.Controllers
                     name,
                     firstname,
                     admin,
-                    address_id,
                     street_number,
                     street_name,
                     city,
@@ -34,7 +35,7 @@ namespace Mon_E_commerce.Controllers
                 where user_id = @id
                 """;
             User user;
-            using(var connection = new NpgsqlConnection(_connexionString))
+            using (var connection = new NpgsqlConnection(_connexionString))
             {
                 user = connection.Query<User, Address, User>(query, (user, address) =>
                 {
@@ -46,23 +47,23 @@ namespace Mon_E_commerce.Controllers
                     return user;
                 },
                 new { id = id },
-                splitOn: "address_id"
+                splitOn: "street_number"
                 ).First();
             }
 
-            var viewModel = new UserEditorViewModel();
+            var viewModel = new UserEditorViewModel
+            {
+                User_id = id,
+                Name = user.Name,
+                Firstname = user.Firstname,
+                Admin = user.Admin,
 
-            viewModel.User_id = id;
-            viewModel.Name = user.Name;
-            viewModel.Firstname = user.Firstname;
-            viewModel.Admin = user.Admin;
-
-            viewModel.Address_id = user.Address.Address_id;
-            viewModel.Street_number = user.Address.Street_number;
-            viewModel.Street_name = user.Address.Street_name;
-            viewModel.Postcode = user.Address.Postcode;
-            viewModel.City = user.Address.City;
-            viewModel.Country = user.Address.Country;
+                Street_number = user.Address.Street_number,
+                Street_name = user.Address.Street_name,
+                Postcode = user.Address.Postcode,
+                City = user.Address.City,
+                Country = user.Address.Country
+            };
 
 
             return View("UserEditor", viewModel);
@@ -72,13 +73,95 @@ namespace Mon_E_commerce.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Modifier([FromForm] UserEditorViewModel viewModel)
         {
-            return View();
+            if (!ModelState.IsValid)
+            {
+                return View("UserEditor", viewModel);
+            }
+
+            string updateAddressQuery = """
+                update addresses set 
+                    street_number = @Street_number, 
+                    street_name = @Street_name, 
+                    city = @City,
+                    postcode = @Postcode, 
+                    country = @Country 
+                where address_id = (select address_id_fk from users where user_id = @id);
+                """;
+
+            string updateUserQuery = @"update users set name = @Name, firstname = @Firstname, admin = @Admin where user_id = @User_id;";
+
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                connection.Open();
+                using (var tran = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        var rowUpdated = connection.Execute(updateUserQuery, viewModel, tran);
+
+                        if (rowUpdated != 1)
+                        {
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = "Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
+                            return View("UserEditor", viewModel);
+                        }
+
+                        rowUpdated = connection.Execute(updateAddressQuery, viewModel, tran);
+
+                        if (rowUpdated != 1)
+                        {
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = "Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
+                            return View("UserEditor", viewModel);
+                        }
+
+                        tran.Commit();
+                    }
+                    catch (Exception e)
+                    {
+                        tran.Rollback();
+                        Console.WriteLine(e.StackTrace);
+                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer ({e.Message}).";
+                        return View("UserEditor", viewModel);
+                    }
+                }
+            }
+
+            TempData[ValidateMessageKey] = "L'utilisateur à été modifier avec succés";
+            return RedirectToAction("Utilisateurs", "Gestion");
         }
 
         [HttpGet]
         public ActionResult Supprimer(int id)
         {
-            return View();
+            string deleteOrderProductsQuery = @"delete from orders_products where order_id_fk in (select order_id from orders where user_id_fk = @id);";
+            string deleteCartProductsQuery = @"delete from carts_products where cart_id_fk in (select cart_id from carts where user_id_fk = @id);";
+            string deleteOrderQuery = @"delete from orders where user_id_fk = @id;";
+            string deleteCartQuery = @"delete from carts where user_id_fk = @id;";
+            string selectAddressIdQuerry = @"select address_id_fk from users where user_id = @id";
+            string deleteUserQuery = @"delete from users where user_id = @id";
+            string deleteAddresseQuerry = @"delete from addresses where address_id = @addressId";
+
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                connection.Open();
+                using (var tran = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        var addressId = connection.QuerySingle<int>(selectAddressIdQuerry, new { id = id }, tran);
+                    }
+                    catch (Exception e)
+                    {
+                        tran.Rollback();
+                        Console.WriteLine(e.StackTrace);
+                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer ({e.Message}).";
+                        return RedirectToAction("Utilisateurs", "Gestion");
+                    }
+                }
+            } 
+
+                return View();
         }
     }
 }

@@ -2,6 +2,15 @@
 @{
 }
 
+@if (ViewData.ContainsKey("ValidateMessage"))
+{
+    <p class="text-danger">@ViewData["ValidateMessage"]</p>
+}
+@if (TempData.ContainsKey("ValidateMessage"))
+{
+    <p class="text-success">@TempData["ValidateMessage"]</p>
+}
+
 <div class="data">
     <table>
         <thead>
@@ -46,7 +55,7 @@
                     }
                     <td class="action">
                         <a asp-action="Modifier" asp-controller="Utilisateur" asp-route-id="@user.User_id"><p>Modifier</p></a>
-                        <a asp-action="Suprimer" asp-controller="Utilisateur" asp-route-id="@user.User_id"><p>Supprimer</p></a>
+                        <a asp-action="Supprimer" asp-controller="Utilisateur" asp-route-id="@user.User_id"><p>Supprimer</p></a>
                     </td>
                 </tr>
             }
