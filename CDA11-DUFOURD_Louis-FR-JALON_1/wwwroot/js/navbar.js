@@ -50,10 +50,16 @@ function resize() {
 }
 
 async function getUserNames() {
+
     const firstname = document.getElementById('userFirstname')
     const lastname = document.getElementById('userLastname')
     const userId = document.getElementById('userId')
     const currentUrl = new URL(document.URL)
+
+    if (userId === null) {
+        return;
+    }
+
     const url = 'https://' + currentUrl.hostname + ':' + currentUrl.port + '/Acces/GetUsernames/' + userId.value
 
     try {
