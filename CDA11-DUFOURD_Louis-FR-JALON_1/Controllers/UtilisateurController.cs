@@ -85,7 +85,7 @@ namespace Mon_E_commerce.Controllers
                     city = @City,
                     postcode = @Postcode, 
                     country = @Country 
-                where address_id = (select address_id_fk from users where user_id = @id);
+                where address_id = (select address_id_fk from users where user_id = @User_id);
                 """;
 
             string updateUserQuery = @"update users set name = @Name, firstname = @Firstname, admin = @Admin where user_id = @User_id;";
