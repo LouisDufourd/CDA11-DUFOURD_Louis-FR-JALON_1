@@ -54,10 +54,10 @@
                 <div id="userInfo">
                     @if (User.IsInRole("Admin"))
                     {
-                        <p>Administrateur</p>
+                        <p class="center">Administrateur</p>
                     }
-                    <p id="userLastname"></p>
-                    <p id="userFirstname"></p>
+                    <p class="center" id="userLastname"></p>
+                    <p class="center" id="userFirstname"></p>
                     <data id="userId" value="@User.Identity.Name"></data>
                 </div>
             }

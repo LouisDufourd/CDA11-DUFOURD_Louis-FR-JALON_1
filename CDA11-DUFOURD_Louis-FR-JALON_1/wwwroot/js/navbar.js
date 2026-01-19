@@ -2,8 +2,7 @@ const burgerButton = document.getElementById('burgerButton')
 const filterButton = document.getElementById('filterButton')
 const sensCheckbox = document.getElementById('sens')
 
-let wasBigger = window.outerWidth > 769
-resize()
+let wasBigger = true;
 getUserNames()
 
 burgerButton.addEventListener('click', () => navbar())
@@ -28,25 +27,13 @@ function sens() {
     labels = labels.filter((label) => label.getAttribute('for') === 'sens')
 
     labels.forEach(label => {
-        if(sensCheckbox.checked) {
+        if (sensCheckbox.checked) {
             label.innerText = 'Ascendant'
         }
         else {
             label.innerText = 'Descendant'
         }
     })
-}
-
-function resize() {
-    const menu = document.getElementById('menu')
-    if (window.outerWidth > 769) {
-        menu.hidden = false
-        wasBigger = true
-    }
-    else if (wasBigger && window.outerWidth <= 768) {
-        menu.hidden = true
-        wasBigger = false
-    }
 }
 
 async function getUserNames() {
