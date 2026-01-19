@@ -6,15 +6,15 @@
 
 @if (ViewData.ContainsKey("ValidateMessage"))
 {
-    <p>@ViewData["ValidateMessage"]</p>
+    <p class="text-danger">@ViewData["ValidateMessage"]</p>
 }
 @if (TempData.ContainsKey("ValidateMessage"))
 {
-    <p>@TempData["ValidateMessage"]</p>
+    <p class="text-success">@TempData["ValidateMessage"]</p>
 }
 
 <form asp-action="Modifier" asp-controller="Utilisateur" method="post">
-    <div asp-validation-summary="All" class="text-danger"></div>
+    <div asp-validation-summary="All" class="text-danger validation-message"></div>
     <div class="form">
 
         <label asp-for="@Model.Name"></label>
