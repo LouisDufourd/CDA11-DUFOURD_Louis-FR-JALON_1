@@ -10,7 +10,7 @@ if (array != null) {
     }
 }
 
-const validator = document.querySelector('.validation')
+const validator = document.querySelector('.validation-message')
 
 if (validator != null) {
     if (array[0].style.display === 'none') {
