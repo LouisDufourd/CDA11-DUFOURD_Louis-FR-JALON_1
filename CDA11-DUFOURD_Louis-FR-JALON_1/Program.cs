@@ -11,6 +11,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         option =>
         {
             option.LoginPath = "/Acces/Connexion";
+            option.LogoutPath = "/Acces/Deconnexion";
+            option.AccessDeniedPath = "/Acces/AccessDenied";
             option.ExpireTimeSpan = TimeSpan.FromMinutes(20);
         }
     );

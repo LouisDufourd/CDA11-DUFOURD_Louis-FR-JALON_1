@@ -44,10 +44,20 @@ a, a * {
     font-size: 1em;
 }
 
-.text-danger ul {
+.text-danger {
+    font-size = 1.2em;
     padding: 10px;
     margin: 10px;
     background-color: #FF000030;
+    border: 1px dotted black;
+    border-radius: 5px;
+}
+
+.text-success {
+    font-size = 1.2em;
+    padding: 10px;
+    margin: 10px;
+    background-color: #00FF0030;
     border: 1px dotted black;
     border-radius: 5px;
 }

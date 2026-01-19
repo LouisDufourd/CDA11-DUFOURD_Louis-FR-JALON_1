@@ -120,8 +120,9 @@ namespace Mon_E_commerce.Controllers
                     catch (Exception e)
                     {
                         tran.Rollback();
+                        Console.WriteLine(e.Message);
                         Console.WriteLine(e.StackTrace);
-                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer ({e.Message}).";
+                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
                         return View("UserEditor", viewModel);
                     }
                 }
@@ -150,18 +151,45 @@ namespace Mon_E_commerce.Controllers
                     try
                     {
                         var addressId = connection.QuerySingle<int>(selectAddressIdQuerry, new { id = id }, tran);
+
+                        connection.Execute(deleteOrderProductsQuery, new { id = id });
+                        connection.Execute(deleteCartProductsQuery, new { id = id });
+                        connection.Execute(deleteOrderQuery, new { id = id });
+                        connection.Execute(deleteCartQuery, new { id = id });
+                        
+                        var rowUpdated = connection.Execute(deleteUserQuery, new { id = id });
+
+                        if(rowUpdated != 1)
+                        {
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
+                            return RedirectToAction("Utilisateurs", "Gestion");
+                        }
+
+                        rowUpdated = connection.Execute(deleteAddresseQuerry, new { addressId = addressId });
+
+                        if (rowUpdated != 1)
+                        {
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
+                            return RedirectToAction("Utilisateurs", "Gestion");
+                        }
+
+                        tran.Commit();
+
+                        TempData[ValidateMessageKey] = $"Suppression de l'utilisateur réussi";
+                        return RedirectToAction("Utilisateurs", "Gestion");
                     }
                     catch (Exception e)
                     {
                         tran.Rollback();
+                        Console.WriteLine(e.Message);
                         Console.WriteLine(e.StackTrace);
-                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer ({e.Message}).";
+                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
                         return RedirectToAction("Utilisateurs", "Gestion");
                     }
                 }
-            } 
-
-                return View();
+            }
         }
     }
 }

@@ -13,6 +13,7 @@ using System.Net.Mail;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Transactions;
 
 namespace Mon_E_commerce.Controllers
 {
@@ -308,7 +309,8 @@ namespace Mon_E_commerce.Controllers
 
                         new Claim(ClaimTypes.Email, viewModel.Email),
 
-                        new Claim(ClaimTypes.Name, utilisateurDB.User_id.ToString())
+                        new Claim(ClaimTypes.Name, utilisateurDB.User_id.ToString()),
+                        new Claim(ClaimTypes.NameIdentifier, utilisateurDB.User_id.ToString())
                     };
 
                     if (utilisateurDB.Admin)
@@ -341,6 +343,7 @@ namespace Mon_E_commerce.Controllers
                     {
                         return Redirect(ReturnUrl);
                     }
+
                     return RedirectToAction("Index", "Home");
                 }
 
@@ -349,7 +352,6 @@ namespace Mon_E_commerce.Controllers
                     ViewData["ValidateMessage"] = "Email ou mot de passe incorrect.";
 
                     return View();
-
                 }
 
             }
@@ -378,6 +380,101 @@ namespace Mon_E_commerce.Controllers
 
             return RedirectToAction("Connexion", "Acces");
 
+        }
+
+
+        [Authorize(Roles = "Admin")]
+        public IActionResult Reinitialiser(int id)
+        {
+
+            string selectUserQuery = "select email from users where user_id = @id";
+            string updateUserQuery = "update users set password = @password where user_id = @id";
+
+            string email;
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                email = connection.QuerySingle<string>(selectUserQuery, new { id = id });
+            }
+
+            string password = GenerateRandomPassword();
+
+            byte[] time = BitConverter.GetBytes(DateTime.UtcNow.ToBinary());
+            byte[] key = Guid.NewGuid().ToByteArray();
+            string token = Convert.ToBase64String(time.Concat(key).ToArray());
+            string encryptedToken;
+
+            using (Aes myAes = Aes.Create())
+            {
+                myAes.Key = _tokenKey;
+                myAes.IV = _initializationVector;
+
+                encryptedToken = Convert.ToBase64String(EncryptStringToBytes_Aes(token, myAes.Key, myAes.IV));
+            }
+
+            // Hache le mot de passe de l'utilisateur
+            string hashedPassword = PH.HashPassword(email, password);
+
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                connection.Open();
+                using (var tran = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        var rowUpdated = connection.Execute(updateUserQuery, new {password = hashedPassword, id = id}, tran);
+
+                        if(rowUpdated != 1)
+                        {
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = $"Erreur lors du processus de reinitialisation de mots de passe, veuillez réessayer.";
+                            return RedirectToAction("Utilisateurs", "Gestion");
+                        }
+
+                        sendMail(
+                            email,
+                            "Réinitialisation de votre mots de passe",
+                            $"""
+                            Votre mots de passe à été réinitialiser, voici votre nouveau mots de passe: " {password} ".
+                            Une fois ce mots de passe noté veuillez supprimer cette email
+                            """
+                        );
+
+                        tran.Commit();
+                    }
+                    catch (Exception e)
+                    {
+                        Console.WriteLine(e.Message);
+                        Console.WriteLine(e.StackTrace);
+                        tran.Rollback();
+                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de reinitialisation de mots de passe, veuillez réessayer.";
+                        return RedirectToAction("Utilisateurs", "Gestion");
+                    }
+                }
+            }
+            return RedirectToAction("Utilisateurs", "Gestion");
+        }
+
+        public IActionResult AccessDenied()
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        private string GenerateRandomPassword()
+        {
+            var random = new Random();
+            var builder = new StringBuilder();
+
+            for (int i = 0; i < 16; i++)
+            {
+                var number = random.Next(48, 123);
+
+                if (number > 57 && number < 65) continue;
+                if (number > 90 && number < 97) continue;
+
+                builder.Append((char) number);
+            }
+
+            return builder.ToString();
         }
 
         public IActionResult GetUserNames(int id)
