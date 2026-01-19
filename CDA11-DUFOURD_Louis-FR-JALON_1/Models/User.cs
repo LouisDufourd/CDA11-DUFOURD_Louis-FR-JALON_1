@@ -25,6 +25,7 @@ namespace Mon_E_commerce.Models
         [Display(Name = "Email")]
         [Required(ErrorMessage = "L'email est obligatoire")]
         [StringLength(100, ErrorMessage = "L'email ne peut pas dépasser 100 charactères")]
+        [EmailAddress(ErrorMessage = "Veuillez entrée une addresse email valide")]
         public string Email { get; set; }
 
         public DateTime Created_at { get; set; }
