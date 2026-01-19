@@ -6,11 +6,11 @@
 
 @if (ViewData.ContainsKey("ValidateMessage"))
 {
-    <p>@ViewData["ValidateMessage"]</p>
+    <p class="text-danger">@ViewData["ValidateMessage"]</p>
 }
 @if (TempData.ContainsKey("ValidateMessage"))
 {
-    <p>@TempData["ValidateMessage"]</p>
+    <p class="text-success">@TempData["ValidateMessage"]</p>
 }
 
 <form asp-action="Inscription" asp-controller="Acces" method="post">
