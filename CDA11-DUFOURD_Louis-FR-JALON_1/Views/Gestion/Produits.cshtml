@@ -1,0 +1,52 @@
+﻿@model List<Product>
+
+@{
+}
+
+@if (ViewData.ContainsKey("ValidateMessage"))
+{
+    <p class="text-danger">@ViewData["ValidateMessage"]</p>
+}
+@if (TempData.ContainsKey("ValidateMessage"))
+{
+    <p class="text-success">@TempData["ValidateMessage"]</p>
+}
+
+<div class="data">
+    <table>
+        <thead>
+            <tr>
+                <th>Id produit</th>
+                <th>Nom</th>
+                <th>Prix</th>
+                <th>Réduction</th>
+                <th>Quantité</th>
+                <th>Vendeur</th>
+                <th>Score de vente</th>
+                <th>Date de création</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in @Model)
+            {
+                <tr>
+                    <td>@product.Product_id</td>
+                    <td>@product.Name</td>
+                    <td>@product.Price</td>
+                    <td>@product.Discount%</td>
+                    <td>@product.Quantity</td>
+                    <td>@product.Seller</td>
+                    <td>@product.Sells_score</td>
+                    <td>@product.Created_at</td>
+                    <td class="action">
+                        <a asp-action="Detail" asp-controller="Produit" asp-route-id="@product.Product_id"><p>Détail</p></a>
+                        <a asp-action="Modifier" asp-controller="Produit" asp-route-id="@product.Product_id"><p>Modifier</p></a>
+                        <a asp-action="Supprimer" asp-controller="Produit" asp-route-id="@product.Product_id"><p>Supprimer</p></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+

@@ -35,7 +35,6 @@ namespace Mon_E_commerce.Controllers
                     u.created_at,
                     u.admin,
                     u.email_verified,
-                    a.address_id,
                     a.street_number,
                     a.street_name,
                     a.city,
@@ -58,7 +57,7 @@ namespace Mon_E_commerce.Controllers
 
                     return user;
                 },
-                splitOn: "address_id").ToList();
+                splitOn: "street_number").ToList();
             }
 
             return View(users);
@@ -67,7 +66,26 @@ namespace Mon_E_commerce.Controllers
         [Authorize(Roles = "Admin")]
         public IActionResult Produits()
         {
-            return View();
+            string selectProductsQuery = """
+                select 
+                    product_id,
+                    name,
+                    price,
+                    discount,
+                    quantity,
+                    seller,
+                    sells_score,
+                    created_at
+                from products
+                """;
+
+            List<Product> products;
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                products = connection.Query<Product>(selectProductsQuery).ToList();
+            }
+
+            return View(products);
         }
     }
 }
