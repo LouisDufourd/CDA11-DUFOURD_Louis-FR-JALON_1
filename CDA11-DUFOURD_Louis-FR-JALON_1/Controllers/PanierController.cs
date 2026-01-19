@@ -10,5 +10,11 @@ namespace Mon_E_commerce.Controllers
         {
             return View();
         }
+
+        [Authorize(Roles = "User")]
+        public IActionResult Ajouter(int productId, int quantity = 1)
+        {
+            return RedirectToAction("Index", "Produit", productId);
+        }
     }
 }
