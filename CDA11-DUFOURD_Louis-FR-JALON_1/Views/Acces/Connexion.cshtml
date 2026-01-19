@@ -13,7 +13,7 @@
 <h2>Connexion</h2>
 
 <form asp-action="Connexion" asp-controller="Acces" method="post">
-    <div asp-validation-summary="All" class="text-danger"></div>
+    <div asp-validation-summary="All" class="text-danger validation"></div>
     <div class="form-group">
         <label asp-for="@Model.Email"></label>
         <input asp-for="@Model.Email" class="form-control" />

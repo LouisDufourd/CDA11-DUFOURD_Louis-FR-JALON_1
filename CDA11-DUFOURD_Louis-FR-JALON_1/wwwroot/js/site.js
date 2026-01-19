@@ -13,10 +13,11 @@ if (array != null) {
 const validator = document.querySelector('.validation')
 
 if (validator != null) {
+    if (array[0].style.display === 'none') {
+        validator.style.display = 'none'
+    }
+
     validator.addEventListener('click', () => {
-        if (array.style.display === 'none') {
-            array.parentElement.style.display = 'none';
-            array.parentElement.style.display = 'block';
-        }
+        validator.style.display = 'none'
     })
 }
