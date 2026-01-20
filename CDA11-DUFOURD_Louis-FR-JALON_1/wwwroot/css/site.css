@@ -8,6 +8,10 @@
     }
 }
 
+:root {
+    font-family: Arial;
+}
+
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
     box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
@@ -45,7 +49,7 @@ a, a * {
 }
 
 .text-danger {
-    font-size = 1.2em;
+    font-size: 1.2em;
     padding: 10px;
     margin: 10px;
     background-color: #FF000030;
@@ -54,7 +58,7 @@ a, a * {
 }
 
 .text-success {
-    font-size = 1.2em;
+    font-size: 1.2em;
     padding: 10px;
     margin: 10px;
     background-color: #00FF0030;
@@ -227,4 +231,28 @@ a {
     border: 1px solid black;
     border-radius: 5px;
     text-align: center;
+}
+
+a.button-success {
+    font-size: 1.5em;
+    text-decoration: none;
+    font-weight: bold;
+    text-align: center;
+    color: black;
+    border: 1px solid black;
+    border-radius: 5px;
+    padding: 5px 0px 5px 0px;
+    margin: 5px 0px 5px 0px;
+    width: 100%;
+}
+
+a.button-success:hover {
+    border: 1px solid green;
+    background-color: green;
+    color: white;
+}
+
+p:has(>.button-success) {
+    width: 100%;
+    display: flex;
 }
