@@ -1,6 +1,7 @@
 ﻿using Dapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Mon_E_commerce.Models;
 using Mon_E_commerce.ViewModels;
 using Npgsql;
@@ -71,10 +72,34 @@ namespace Mon_E_commerce.Controllers
         }
 
         [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public IActionResult Ajouter()
+        {
+            string selectCategoriesQuery = """
+                select 
+                    c.category_id, 
+                    c."name" 
+                from categories c 
+                """;
+
+            List<Category> categories;
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                categories = connection.Query<Category>(selectCategoriesQuery).ToList();
+            }
+
+            var viewModel = new ProductEditorViewModel("Ajouter");
+            viewModel.Categories = categories.Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+
+            return View("ProductEditor", viewModel);
+        }
+
+        /*[Authorize(Roles = "Admin")]
+        [HttpPost]
         public IActionResult Ajouter()
         {
             return View();
-        }
+        }*/
 
         [Authorize(Roles = "Admin")]
         public IActionResult Supprimer(int id)

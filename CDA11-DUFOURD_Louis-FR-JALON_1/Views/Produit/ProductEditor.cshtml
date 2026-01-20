@@ -1,0 +1,38 @@
+﻿@model ProductEditorViewModel
+
+@{
+    ViewData["Title"] = $"{Model.Action} un produit";
+}
+
+<form asp-action="@Model.Action" asp-controller="Utilisateur" method="post">
+    <div asp-validation-summary="All" class="text-danger validation-message"></div>
+    <div class="form">
+
+        <label asp-for="@Model.Name"></label>
+        <input asp-for="@Model.Name" class="form-control" />
+
+        <label asp-for="@Model.Short_desc"></label>
+        <textarea asp-for="@Model.Short_desc" class="form-control"></textarea>
+
+        <label asp-for="@Model.Description"></label>
+        <textarea asp-for="@Model.Description" class="form-control"></textarea>
+
+        <label asp-for="@Model.Price"></label>
+        <input asp-for="@Model.Price" class="form-control" />
+
+        <label asp-for="@Model.Discount"></label>
+        <input asp-for="@Model.Discount" class="form-control" />
+
+        <label asp-for="@Model.Quantity"></label>
+        <input asp-for="@Model.Quantity" class="form-control" />
+
+        <label asp-for="@Model.Sells_score"></label>
+        <input asp-for="@Model.Sells_score" class="form-control" />
+
+        <label asp-for="@Model.Categories"></label>
+        <select asp-for="@Model.Categories" multiple class="form-control"></select>
+
+        <input type="submit" class="validation" value="@Model.Action">
+    </div>
+    <input type="hidden" asp-for="@Model.Product_id" />
+</form>
