@@ -16,5 +16,7 @@ namespace Mon_E_commerce.Models
         public string Alt { get; set; }
         
         public DateTime Created_at { get; set; }
+
+        public int Product_id_fk { get; set; }
     }
 }

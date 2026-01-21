@@ -11,6 +11,7 @@ namespace Mon_E_commerce.Controllers
     public class ProduitController : Controller
     {
         private const string ValidateMessageKey = "ValidateMessage";
+        private string[] _permittedExtension = { ".jpeg", ".jpg", ".png", ".gif" };
         string _connexionString;
 
         public ProduitController(IConfiguration configuration)
@@ -75,31 +76,119 @@ namespace Mon_E_commerce.Controllers
         [HttpGet]
         public IActionResult Ajouter()
         {
-            string selectCategoriesQuery = """
-                select 
-                    c.category_id, 
-                    c."name" 
-                from categories c 
-                """;
-
-            List<Category> categories;
-            using (var connection = new NpgsqlConnection(_connexionString))
-            {
-                categories = connection.Query<Category>(selectCategoriesQuery).ToList();
-            }
-
             var viewModel = new ProductEditorViewModel("Ajouter");
-            viewModel.Categories = categories.Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+            viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
 
             return View("ProductEditor", viewModel);
         }
 
-        /*[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpPost]
-        public IActionResult Ajouter()
+        public IActionResult Ajouter(ProductEditorViewModel viewModel)
         {
-            return View();
-        }*/
+            if (!ModelState.IsValid)
+            {
+                viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                return View("ProductEditor", viewModel);
+            }
+
+            if (viewModel.Images.Count > 0)
+            {
+                foreach (var image in viewModel.Images)
+                {
+                    var ext = Path.GetExtension(image.FileName).ToLowerInvariant();
+
+                    if (string.IsNullOrEmpty(ext) || !_permittedExtension.Contains(ext))
+                    {
+                        viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                        ModelState.AddModelError("Images", $"Ce type de fichier n'est pas accepté ({ext})");
+                        return View("ProductEditor", viewModel);
+                    }
+                }
+            }
+
+            string selectSellerNameQuery = """
+                Select 
+                firstname || ' ' || upper(name) 
+                from users 
+                where user_id = @Id;
+                """;
+            string insertProductQuery = """
+                insert into products (name, short_desc, description, price, discount, quantity, seller, sells_score)
+                values (@Name, @Short_desc, @Description, @Price, @Discount, @Quantity, @Seller, @Sells_score) returning product_id;
+                """;
+            string insertImagesQuery = """
+                insert into images (alt, product_id_fk, url)
+                values (@Alt, @Product_id_fk, @Url)
+                """;
+            string insertProductsCategories = """
+                insert into products_categories (category_id_fk, product_id_fk)
+                values (@Category, @Product_id_fk)
+                """;
+
+            List<Image> images = [];
+
+            foreach (var image in viewModel.Images)
+            {
+                var newImage = CreateImage(image);
+                if (newImage == null) continue;
+                images.Add(newImage);
+            }
+
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                connection.Open();
+                using (var tran = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        viewModel.Seller = connection.QuerySingle<string>(selectSellerNameQuery, new { Id = Convert.ToInt32(User.Identity.Name) }, tran);
+
+                        var id = connection.ExecuteScalar<int>(insertProductQuery, viewModel, tran);
+
+                        images.ForEach(image => image.Product_id_fk = id);
+
+                        var rowUpdated = connection.Execute(insertImagesQuery, images, tran);
+
+                        if (rowUpdated != images.Count())
+                        {
+                            viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                            images.ForEach(DeleteImage);
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
+                            return View("ProductEditor", viewModel);
+                        }
+
+                        rowUpdated = connection.Execute(insertProductsCategories, viewModel.Categories.Select(category => new { Category = category.Value, Product_id_fk = id }).ToList(), tran);
+
+                        if (rowUpdated != viewModel.Categories.Count())
+                        {
+                            viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                            images.ForEach(DeleteImage);
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
+                            return View("ProductEditor", viewModel);
+                        }
+
+                        tran.Commit();
+                    }
+                    catch (Exception e)
+                    {
+                        Console.WriteLine(e.Message);
+                        Console.WriteLine(e.StackTrace);
+                        viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                        images.ForEach(DeleteImage);
+                        tran.Rollback();
+                        ViewData[ValidateMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
+                        return View("ProductEditor", viewModel);
+                    }
+
+                }
+            }
+
+            TempData[ValidateMessageKey] = "La création du produit eest réussi";
+            return RedirectToAction("Produits", "Gestion");
+        }
 
         [Authorize(Roles = "Admin")]
         public IActionResult Supprimer(int id)
@@ -126,17 +215,13 @@ namespace Mon_E_commerce.Controllers
                         connection.Execute(deleteCartsProductsQuery, new { id }, tran);
                         var rowUpdated = connection.Execute(deleteProductQuery, new { id }, tran);
 
-                        if(rowUpdated != 1)
+                        if (rowUpdated != 1)
                         {
                             ViewData[ValidateMessageKey] = "Erreur lors du processus de suppréssion du produit, veuillez réessayer.";
                             tran.Rollback();
                         }
 
-                        images.ForEach((image) =>
-                        {
-                            if (!image.Url.StartsWith("http"))
-                                System.IO.File.Delete(image.Url);
-                        });
+                        images.ForEach(DeleteImage);
 
                         TempData[ValidateMessageKey] = "Produit supprimer avec succès";
 
@@ -153,6 +238,55 @@ namespace Mon_E_commerce.Controllers
             }
 
             return RedirectToAction("Produits", "Gestion");
+        }
+
+        private List<Category> GetCategories()
+        {
+            string selectCategoriesQuery = """
+                select 
+                    c.category_id, 
+                    c."name" 
+                from categories c 
+                """;
+
+            List<Category> categories;
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                categories = connection.Query<Category>(selectCategoriesQuery).ToList();
+            }
+
+            return categories;
+        }
+        public Image? CreateImage(IFormFile? image)
+        {
+
+            if (image == null || image.Length < 0) return null;
+
+            var filePath = Path
+                .Combine("/images/products/", Path.GetFileNameWithoutExtension(Path.GetRandomFileName()) + Path.GetExtension(image.FileName))
+                .ToString();
+
+            if (!System.IO.File.Exists("wwwroot/images/products"))
+            {
+                Directory.CreateDirectory("wwwroot/images/products");
+            }
+
+            using (var stream = System.IO.File.Create("wwwroot" + filePath))
+            {
+                image.CopyTo(stream);
+            }
+
+            return new Image
+            {
+                Alt = image.Name,
+                Url = filePath
+            }; ;
+        }
+
+        public void DeleteImage(Image image)
+        {
+            if (!image.Url.StartsWith("http"))
+                System.IO.File.Delete("wwwroot" + image.Url);
         }
     }
 }
