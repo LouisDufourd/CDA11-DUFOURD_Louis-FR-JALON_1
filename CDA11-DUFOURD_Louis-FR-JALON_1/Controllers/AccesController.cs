@@ -280,7 +280,7 @@ namespace Mon_E_commerce.Controllers
 
             // Requête pour récupérer l'utilisateur et son rôle
 
-            string query = "SELECT user_id, email, name, firstname, password, admin FROM users WHERE email = @email";
+            string query = "SELECT user_id, email, name, firstname, password, admin FROM users WHERE email = @email and email_verified";
             using (var connexion = new NpgsqlConnection(_connexionString))
             {
                 User utilisateurDB;
