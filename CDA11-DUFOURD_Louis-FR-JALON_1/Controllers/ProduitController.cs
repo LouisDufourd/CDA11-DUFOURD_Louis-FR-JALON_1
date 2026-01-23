@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Mon_E_commerce.Comparers;
 using Mon_E_commerce.Models;
 using Mon_E_commerce.ViewModels;
 using Npgsql;
@@ -42,7 +43,7 @@ namespace Mon_E_commerce.Controllers
 
                         return product;
                     },
-                    new { id = id },
+                    new { id },
                     splitOn: "image_id"
                 ).ToList();
 
@@ -66,14 +67,153 @@ namespace Mon_E_commerce.Controllers
             return View(viewModel);
         }
 
+        [HttpGet]
         [Authorize(Roles = "Admin")]
         public IActionResult Modifier(int id)
         {
-            return View();
+            var viewModel = new ProductEditorViewModel("Modifier");
+            string selectProductQuerry = """
+                select
+                    p.name,
+                    seller,
+                    short_desc,
+                    p.description,
+                    discount,
+                    price,
+                    sells_score,
+                    quantity,
+                    category_id,
+                    c.name
+                from products p
+                join products_categories pc on pc.product_id_fk = p.product_id
+                join categories c on c.category_id = pc.category_id_fk
+                where product_id = @id;
+                """;
+
+            Product product;
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                var products = connection.Query<Product, Category, Product>(selectProductQuerry, (product, category) =>
+                {
+                    if(category != null)
+                    {
+                        product.Categories.Add(category);
+                    }
+
+                    product.Product_id = id;
+                    return product;
+                }, new {id = id},
+                splitOn: "category_id");
+
+                product = products.GroupBy(p => p.Product_id).Select(g =>
+                {
+                    Product groupedLivre = g.First();
+                    groupedLivre.Categories = g.Select(p => p.Categories.SingleOrDefault()).DistinctBy((categorie) => categorie.Category_id).ToList()!;
+                    return groupedLivre;
+                }).First();
+            }
+
+            viewModel.Product_id = product.Product_id;
+            viewModel.Name = product.Name;
+            viewModel.Seller = product.Seller;
+            viewModel.Short_desc = product.Short_desc;
+            viewModel.Description = product.Description;
+            viewModel.Price = product.Price;
+            viewModel.Discount = product.Discount;
+            viewModel.Quantity = product.Quantity;
+            viewModel.Sells_score = product.Sells_score;
+
+            viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString(), product.Categories.Contains(categorie, new CategoryComparer()))).ToList();
+
+            return View("ProductEditor", viewModel);
         }
 
+        [HttpPost]
         [Authorize(Roles = "Admin")]
+        public IActionResult Modifier(ProductEditorViewModel viewModel)
+        {
+            if(!ModelState.IsValid)
+            {
+                viewModel.Categories = GetCategories().Select(category => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
+                return View("UserEditor", viewModel);
+            }
+
+            string deleletProductsCategoriesQuery = """
+                delete from products_categories 
+                where product_id_fk = @Product_id;
+                """;
+            string insertProductCategoriesQuery = """
+                insert into products_categories 
+                (product_id_fk, category_id_fk)
+                values (@product_id, @category_id);
+                """;
+            string updateProductQuery = """
+                update products 
+                set 
+                    name = @Name,
+                    short_desc = @Short_desc,
+                    description = @Description,
+                    discount = @Discount,
+                    price = @Price,
+                    sells_score = @Sells_score,
+                    quantity = @Quantity
+                where product_id = @Product_id
+                """;
+
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                connection.Open();
+                using (var tran = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        connection.Execute(deleletProductsCategoriesQuery, viewModel, tran);
+                        var updatedRow = connection.Execute
+                        (
+                            insertProductCategoriesQuery, 
+                            viewModel.Categories.Select(category => new { product_id = viewModel.Product_id, category_id = int.Parse(category.Value) }),
+                            tran
+                        );
+
+                        if(updatedRow != viewModel.Categories.Count)
+                        {
+                            Console.WriteLine($"Il y a {updatedRow} de catégorie produit qui ont été mis à jour");
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = "Erreur lors de la modification du produit";
+                            viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
+                            return View("ProductEditor", viewModel);
+                        }
+
+                        updatedRow = connection.Execute(updateProductQuery, viewModel, tran);
+
+                        if (updatedRow != 1)
+                        {
+                            Console.WriteLine($"Il y a {updatedRow} de produit qui ont été mis à jour");
+                            tran.Rollback();
+                            ViewData[ValidateMessageKey] = "Erreur lors de la modification du produit";
+                            viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
+                            return View("ProductEditor", viewModel);
+                        }
+
+                        tran.Commit();
+                    } catch (Exception e)
+                    {
+                        Console.WriteLine(e.Message);
+                        Console.WriteLine(e.StackTrace);
+                        tran.Rollback();
+                        ViewData[ValidateMessageKey] = "Erreur lors de la modification du produit";
+                        viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
+                        return View("ProductEditor", viewModel);
+                    }
+                } 
+            }
+
+            TempData[ValidateMessageKey] = "La modification du produit est réussi";
+            return RedirectToAction("Produits", "Gestion");
+        }
+
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Ajouter()
         {
             var viewModel = new ProductEditorViewModel("Ajouter");
@@ -82,8 +222,8 @@ namespace Mon_E_commerce.Controllers
             return View("ProductEditor", viewModel);
         }
 
-        [Authorize(Roles = "Admin")]
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public IActionResult Ajouter(ProductEditorViewModel viewModel)
         {
             if (!ModelState.IsValid)
@@ -186,7 +326,7 @@ namespace Mon_E_commerce.Controllers
                 }
             }
 
-            TempData[ValidateMessageKey] = "La création du produit eest réussi";
+            TempData[ValidateMessageKey] = "La création du produit est réussi";
             return RedirectToAction("Produits", "Gestion");
         }
 
@@ -283,7 +423,7 @@ namespace Mon_E_commerce.Controllers
             }; ;
         }
 
-        public void DeleteImage(Image image)
+        private void DeleteImage(Image image)
         {
             if (!image.Url.StartsWith("http"))
                 System.IO.File.Delete("wwwroot" + image.Url);
