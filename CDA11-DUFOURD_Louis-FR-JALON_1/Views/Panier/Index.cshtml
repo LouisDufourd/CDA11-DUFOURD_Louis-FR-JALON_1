@@ -1,28 +1,29 @@
-﻿@{
+﻿@model Cart
+
+@{
 }
 
 <div class="center wrap direction-row">
-    <article class="card">
-        <img class="image" src="https://picsum.photos/seed/p1_1/900/700" alt="image">
-        <section class="productContent">
-            <h2 class="title">Titre</h2>
-            <p class="description">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
-                Morbi nec sagittis justo, sit amet consequat mi.
-                Maecenas scelerisque sed diam eu eleifend. Praesent rutrum aliquet quam, quis sollicitudin augue pharetra non.
-                Cras quis dictum nibh massa nunc.
-            </p>
-        </section>
-        <section class="buttons">
-            <div class="add button">
-                <a asp-action="Ajouter" asp-controller="Panier"><img src="/images/plus24x24.png" alt="Ajouter" /></a>
-            </div>
-            <data class="quantity" value="10">10</data>
-            <div class="remove button">
-                <a asp-action="Ajouter" asp-controller="Panier"><img src="/images/minus24x24.png" alt="Enlever" /></a>
-            </div>
-        </section>
-    </article>
+    @foreach (var product in Model.Products)
+    {
+        <article class="card" id="@product.Key.Product_id">
+            <img class="image" src="@product.Key.Images.First().Url" alt="image">
+            <section class="productContent">
+                <h2 class="title">@product.Key.Name</h2>
+                <p class="description">
+                    @product.Key.Short_desc
+                </p>
+            </section>
+            <section class="buttons">
+                <div class="add button">
+                    <a asp-action="Ajouter" asp-controller="Panier" asp-route-id="@product.Key.Product_id" asp-route-returnUrl="/Panier#@product.Key.Product_id"><img src="/images/plus24x24.png" alt="Ajouter" /></a>
+                </div>
+                <input id="product_@product.Key.Product_id" type="number" class="quantity" onchange="quantityUpdate(@product.Key.Product_id)" value="@product.Value" />
+                <div class="remove button">
+                    <a asp-action="Enlever" asp-controller="Panier" asp-route-id="@product.Key.Product_id" asp-route-returnUrl="/Panier#@product.Key.Product_id"><img src="/images/minus24x24.png" alt="Enlever" /></a>
+                </div>
+            </section>
+        </article>
+    }
 </div>
-
 <a asp-action="Paiement" asp-controller="Produit" class="payButton">Payer</a>

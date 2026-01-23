@@ -7,16 +7,14 @@
 <div class="mainContainer">
     @foreach (var product in Model)
     {
-        <a class="product" asp-action="Index" asp-controller="Produit" asp-route-id="@product.Product_id">
-            <article class="card">
-                <img src="@product.Images.First().Url" alt="@product.Images.First().Alt" />
-                <h2>@product.Name</h2>
-                <p>
-                    @product.Short_desc
-                </p>
-                <data value="@product.Price" class="price">@product.Price€</data>
-                <button type="button">Ajouter au panier</button>
-            </article>
-        </a>
+        <article class="card" onclick="window.location.href='@Url.Action("Index", "Produit", new { id = product.Product_id })'">
+            <img src="@product.Images.First().Url" alt="@product.Images.First().Alt" />
+            <h2>@product.Name</h2>
+            <p>
+                @product.Short_desc
+            </p>
+            <data value="@product.Price" class="price">@product.Price€</data>
+            <a href="/Panier/Ajouter/@product.Product_id?return_url=@Url.Action("Index", "Home")" class="button">Ajouter au panier</a>
+        </article>
     }
 </div>

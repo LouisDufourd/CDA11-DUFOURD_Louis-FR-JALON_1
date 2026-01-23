@@ -71,6 +71,7 @@
 
 .quantity {
     grid-area: quantity;
+    text-align: center;
 }
 
 .remove {

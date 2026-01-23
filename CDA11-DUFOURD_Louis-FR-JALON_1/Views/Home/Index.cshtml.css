@@ -56,11 +56,17 @@
         margin: 0;
     }
 
-    .card button {
+    .card .button {
         grid-area: addToCart;
         border: 1px solid black;
         border-radius: 5px;
-        box-shadow: none
+        box-shadow: none;
+
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        text-align: center;
+        color: black;
     }
 
 .price {
@@ -68,4 +74,7 @@
     display: flex;
     justify-content: center;
     align-items: flex-start;
+}
+
+.button {
 }

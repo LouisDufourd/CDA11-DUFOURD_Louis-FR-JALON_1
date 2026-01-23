@@ -9,7 +9,7 @@ namespace Mon_E_commerce.Models
 
         public User User { get; set; }
 
-        Dictionary<Product, int> Products { get; set; }
+        public Dictionary<Product, int> Products { get; set; }
         
         public DateTime Created_at { get; set; }
     }

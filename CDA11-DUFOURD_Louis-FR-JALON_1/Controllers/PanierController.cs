@@ -22,7 +22,75 @@ namespace Mon_E_commerce.Controllers
         [Authorize(Roles = "User")]
         public IActionResult Index()
         {
-            return View();
+            int cartId = 0;
+            try
+            {
+                var id = Convert.ToInt32(User.Identity!.Name);
+                cartId = GetCartId(id);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                Console.WriteLine(e.StackTrace);
+                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération des identifiant.";
+                return Redirect("/");
+            }
+
+            string selectPanierQuery = """
+                select
+                    p.product_id,
+                    p."name",
+                    p.short_desc,
+                    i.image_id,
+                    i.url,
+                    cp.quantity
+                from carts_products cp
+                join products p on p.product_id = cp.product_id_fk
+                join images i on i.product_id_fk = p.product_id
+                where cp.cart_id_fk = @cartId;
+                """;
+
+            List<Product> products;
+            Dictionary<int, int> quantities = [];
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                products = connection.Query<Product, Image, int, Product>
+                (
+                    selectPanierQuery,
+                    (product, image, quantity) =>
+                    {
+                        if (image != null) 
+                        {
+                            product.Images.Add(image);
+                        }
+
+                        if(!quantities.ContainsKey(product.Product_id))
+                        {
+                            quantities.Add(product.Product_id, quantity);
+                        }
+
+                        return product;
+                    },
+                    new { cartId },
+                    splitOn: "image_id,quantity"
+                ).ToList();
+            }
+
+            products = products
+                    .GroupBy(p => p.Product_id)
+                    .Select(g =>
+                    {
+                        Product groupedProduct = g.First();
+                        groupedProduct.Images = g.Select(p => p.Images.Single()).ToList();
+                        return groupedProduct;
+                    }).ToList();
+
+            var cart = new Cart();
+
+            cart.Cart_id = cartId;
+            cart.Products = products.ToDictionary(c => c, c => quantities[c.Product_id]);
+
+            return View(cart);
         }
 
         [Authorize(Roles = "User")]
@@ -33,22 +101,24 @@ namespace Mon_E_commerce.Controllers
                 returnUrl = $"/Produit/Index/{productId}";
             }
 
-            string insertProduct = """
+            string insertProductQuery = """
                 insert into carts_products
                 (product_id_fk, cart_id_fk, quantity)
                 values (@productId, @cartId, @quantity);
                 """;
-            string updateProduct = """
+            string updateProductQuery = """
                 update carts_products 
-                set quantity += @quantity 
-                where product_id_fk = @productId;
+                set quantity = quantity + @quantity 
+                where 
+                    product_id_fk = @productId
+                    and cart_id_fk = @cartId
+                ;
                 """;
 
-            int id = 0;
             int cartId = 0;
             try
             {
-                id = Convert.ToInt32(User.Identity!.Name);
+                var id = Convert.ToInt32(User.Identity!.Name);
                 cartId = GetCartId(id);
             }
             catch (Exception e)
@@ -61,8 +131,9 @@ namespace Mon_E_commerce.Controllers
 
             try
             {
-                CartUpdate(productId, quantity, cartId, updateProduct, insertProduct);
-            } catch (Exception e)
+                CartUpdate(productId, quantity, cartId, updateProductQuery, insertProductQuery);
+            }
+            catch (Exception e)
             {
                 ViewData[ValidateMessageKey] = e.Message;
                 return Redirect(returnUrl);
@@ -72,14 +143,97 @@ namespace Mon_E_commerce.Controllers
             return Redirect(returnUrl);
         }
 
-        public IActionResult Enlever(int productId, int quantity = 1)
+        public IActionResult Enlever([FromRoute(Name = "id")] int productId, [FromQuery] int quantity = 1, [FromQuery] string? returnUrl = null)
         {
-            return View();
+            if (returnUrl == null)
+            {
+                returnUrl = $"/Produit/Index/{productId}";
+            }
+
+            string updateProductQuery = """
+                update carts_products 
+                set quantity = quantity - @quantity 
+                where 
+                    product_id_fk = @productId
+                    and cart_id_fk = @cartId
+                ;
+                """;
+
+            int cartId = 0;
+            try
+            {
+                var id = Convert.ToInt32(User.Identity!.Name);
+                cartId = GetCartId(id);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                Console.WriteLine(e.StackTrace);
+                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération des identifiants.";
+                return Redirect(returnUrl);
+            }
+
+            try
+            {
+                CartUpdate(productId, quantity, cartId, updateProductQuery);
+            }
+            catch (Exception e)
+            {
+                ViewData[ValidateMessageKey] = e.Message;
+                return Redirect(returnUrl);
+            }
+
+            TempData[ValidateMessageKey] = "La modification à été éfectuer avec succès";
+            return Redirect(returnUrl);
         }
 
-        public IActionResult Definir(int productId, int quantity)
+        public IActionResult Definir([FromRoute(Name = "id")] int productId, [FromQuery] int quantity, [FromQuery] string? returnUrl = null)
         {
-            return View();
+            if (returnUrl == null)
+            {
+                returnUrl = $"/Produit/Index/{productId}";
+            }
+
+            string insertProductQuery = """
+                insert into carts_products
+                (product_id_fk, cart_id_fk, quantity)
+                values (@productId, @cartId, @quantity);
+                """;
+            string updateProductQuery = """
+                update carts_products 
+                set quantity = @quantity 
+                where 
+                    product_id_fk = @productId
+                    and cart_id_fk = @cartId
+                ;
+                """;
+
+            int cartId = 0;
+            try
+            {
+                var id = Convert.ToInt32(User.Identity!.Name);
+                cartId = GetCartId(id);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                Console.WriteLine(e.StackTrace);
+                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération des identifiant.";
+                return Redirect(returnUrl);
+            }
+
+            try
+            {
+                CartUpdate(productId, quantity, cartId, updateProductQuery, insertProductQuery);
+            }
+            catch (Exception e)
+            {
+                ViewData[ValidateMessageKey] = e.Message;
+                return Redirect(returnUrl);
+            }
+
+            TempData[ValidateMessageKey] = "Le produit à bien été ajouter au panier.";
+            return Redirect(returnUrl);
         }
 
         [Authorize(Roles = "User")]
@@ -137,7 +291,7 @@ namespace Mon_E_commerce.Controllers
             }
         }
 
-        private void CartUpdate(int productId, int quantity, int cartId, string updateProductQuery, string insertProductQuery)
+        private void CartUpdate(int productId, int quantity, int cartId, string updateProductQuery, string? insertProductQuery = null)
         {
             using (var connection = new NpgsqlConnection(_connexionString))
             {
@@ -146,8 +300,8 @@ namespace Mon_E_commerce.Controllers
                 {
                     try
                     {
-                        var rowModified = connection.Execute(updateProductQuery, new { quantity, productId }, tran);
-                        if (rowModified == 0)
+                        var rowModified = connection.Execute(updateProductQuery, new { quantity, productId, cartId }, tran);
+                        if (rowModified == 0 && insertProductQuery != null)
                         {
                             rowModified = connection.Execute(insertProductQuery, new { productId, cartId, quantity }, tran);
                         }
