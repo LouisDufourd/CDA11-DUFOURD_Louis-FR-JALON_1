@@ -1,0 +1,107 @@
+﻿.card {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: 1fr;
+    gap: 0px 0px;
+    grid-auto-flow: row;
+    grid-template-areas:
+        "image productContent"
+        "buttons buttons";
+    width: 400px;
+    height: 300px;
+    border: 1px solid black;
+    border-radius: 5px;
+    padding: 16px;
+    column-gap: 16px;
+}
+
+.productContent {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, auto);
+    gap: 0px 0px;
+    grid-auto-flow: row;
+    grid-template-areas:
+        "title title title"
+        "description description description";
+    grid-area: productContent;
+    overflow: scroll;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    justify-items: center;
+}
+
+    .productContent::-webkit-scrollbar {
+        display: none;
+    }
+
+.title {
+    grid-area: title;
+}
+
+.description {
+    grid-area: description;
+    margin: 0;
+}
+
+.image {
+    grid-area: image;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 0px 0px;
+    grid-auto-flow: row;
+    grid-template-areas:
+        "add quantity remove";
+    grid-area: buttons;
+    justify-items: center;
+    align-items: center;
+}
+
+.add {
+    grid-area: add;
+}
+
+.quantity {
+    grid-area: quantity;
+}
+
+.remove {
+    grid-area: remove;
+}
+
+.button {
+    padding: 3px;
+    width: fit-content;
+    height: fit-content;
+}
+
+img:-moz-broken {
+    text-decoration: none;
+    color: black;
+    font-size: 1.2em;
+    border: 2px solid black;
+    border-radius: 5px;
+    display: none;
+}
+
+.center {
+    display: flex;
+    justify-content: center;
+}
+
+.wrap {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.direction-row {
+    flex-direction: row;
+}

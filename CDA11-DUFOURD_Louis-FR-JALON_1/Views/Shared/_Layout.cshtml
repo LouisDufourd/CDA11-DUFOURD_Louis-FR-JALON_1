@@ -141,6 +141,14 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @if (ViewData.ContainsKey("ValidateMessage"))
+            {
+                <p class="text-danger">@ViewData["ValidateMessage"]</p>
+            }
+            @if (TempData.ContainsKey("ValidateMessage"))
+            {
+                <p class="text-success">@TempData["ValidateMessage"]</p>
+            }
             @RenderBody()
         </main>
     </div>

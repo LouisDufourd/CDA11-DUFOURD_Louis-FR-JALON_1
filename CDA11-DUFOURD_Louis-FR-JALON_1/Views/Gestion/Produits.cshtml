@@ -3,15 +3,6 @@
 @{
 }
 
-@if (ViewData.ContainsKey("ValidateMessage"))
-{
-    <p class="text-danger">@ViewData["ValidateMessage"]</p>
-}
-@if (TempData.ContainsKey("ValidateMessage"))
-{
-    <p class="text-success">@TempData["ValidateMessage"]</p>
-}
-
 
 <p><a asp-action="Ajouter" asp-controller="Produit" class="button-success">Ajouter un produits</a></p>
 

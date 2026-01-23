@@ -2,14 +2,6 @@
 @{
     ViewData["Title"] = "Connexion";
 }
-@if (ViewData.ContainsKey("ValidateMessage"))
-{
-    <p class="text-danger">@ViewData["ValidateMessage"]</p>
-}
-@if (TempData.ContainsKey("ValidateMessage"))
-{
-    <p class="text-success">@TempData["ValidateMessage"]</p>
-}
 
 <form asp-action="Connexion" asp-controller="Acces" method="post">
     <div asp-validation-summary="All" class="text-danger validation-message"></div>

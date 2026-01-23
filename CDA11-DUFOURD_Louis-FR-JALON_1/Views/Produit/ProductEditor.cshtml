@@ -4,15 +4,6 @@
     ViewData["Title"] = $"{Model.Action} un produit";
 }
 
-@if (ViewData.ContainsKey("ValidateMessage"))
-{
-    <p class="text-danger">@ViewData["ValidateMessage"]</p>
-}
-@if (TempData.ContainsKey("ValidateMessage"))
-{
-    <p class="text-success">@TempData["ValidateMessage"]</p>
-}
-
 <form asp-action="@Model.Action" asp-controller="Produit" method="post" enctype="multipart/form-data">
     <div asp-validation-summary="All" class="text-danger validation-message"></div>
     <div class="form">
@@ -39,7 +30,19 @@
         <input asp-for="@Model.Sells_score" class="form-control" />
 
         <label asp-for="@Model.Categories"></label>
-        <select asp-for="@Model.Categories" asp-items="@Model.Categories" multiple class="form-control"></select>
+        <select asp-for="@Model.Categories">
+            @foreach (var category in Model.Categories)
+            {
+                if (category.Selected)
+                {
+                    <option value="@category.Value" selected>@category.Text</option>
+                }
+                else
+                {
+                    <option value="@category.Value">@category.Text</option>
+                }
+            }
+        </select>
 
         <label asp-for="@Model.Images"></label>
         <input asp-for="@Model.Images" multiple type="file" />
