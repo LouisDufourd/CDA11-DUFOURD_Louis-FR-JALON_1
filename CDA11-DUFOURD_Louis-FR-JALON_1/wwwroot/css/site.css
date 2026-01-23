@@ -256,3 +256,20 @@ p:has(>.button-success) {
     width: 100%;
     display: flex;
 }
+
+.payButton {
+    position: fixed;
+    top: 95%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90vw;
+    margin: 0;
+    padding: 0;
+    border: 2px solid black;
+    border-radius: 5px;
+    background-color: white;
+    text-align: center;
+    text-decoration: none;
+    color: black;
+    font-size: 1.5em;
+}
