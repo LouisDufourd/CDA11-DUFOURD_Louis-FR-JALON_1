@@ -198,7 +198,7 @@ namespace Mon_E_commerce.Controllers
                     return order;
                 },
                 new { userId },
-                splitOn: "order_status_id,product_id,quantity"
+                splitOn: "order_status_id"
                 ).ToList();
 
                 return orders;

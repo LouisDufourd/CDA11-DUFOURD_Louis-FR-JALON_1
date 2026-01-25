@@ -1,0 +1,72 @@
+﻿@model RechercheViewModel
+@{
+}
+
+<form asp-controller="Home" asp-action="Recherche" method="get">
+    <div class="searchInputs">
+        <input type="search" name="q" id="searchBar" aria-label="Barre de recherche">
+        <button type="button" aria-label="Ouvre le menu de filtre" aria-controls="filters" aria-expanded="false"
+                id="filterButton"></button>
+        <input type="submit" aria-label="Lance la recherche" id="searchButton" value="">
+    </div>
+    <div id="filters" hidden>
+        <fieldset>
+            <legend>Catégories</legend>
+            <div class="fields">
+                @foreach (var categorie in Model.Categories)
+                {
+                    <div>
+                        <input type="radio" name="categorie" id="@categorie.Name" value="@categorie.Category_id">
+                        <label for="@categorie.Name">@categorie.Name</label>
+                    </div>
+                }
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Sens</legend>
+            <div class="fields">
+                <div>
+                    <input type="checkbox" name="sens" id="sens" value="asc">
+                    <label for="sens">Descendant</label>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Ordonnée par</legend>
+
+            <div class="fields">
+                <div>
+                    <input type="radio" name="ordre" id="qte" value="quantity">
+                    <label for="qte">Quantité</label>
+                </div>
+
+                <div>
+                    <input type="radio" name="ordre" id="prix" value="price">
+                    <label for="prix">Prix</label>
+                </div>
+
+                <div>
+                    <input type="radio" name="ordre" id="date" value="created_at">
+                    <label for="date">Date de création</label>
+                </div>
+
+                <div>
+                    <input type="radio" name="ordre" id="reduction" value="discount">
+                    <label for="reduction">Réduction</label>
+                </div>
+
+                <div>
+                    <input type="radio" name="ordre" id="nom" value="name">
+                    <label for="nom">Nom</label>
+                </div>
+
+                <div>
+                    <input type="radio" name="ordre" id="score" value="sells_score">
+                    <label for="score">Score de vente</label>
+                </div>
+            </div>
+        </fieldset>
+    </div>
+</form>

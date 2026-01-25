@@ -67,7 +67,7 @@ namespace Mon_E_commerce.Controllers
             return View(products);
         }
 
-        public IActionResult Recherche(string sens = "desc", string q = "", string ordre = "sells_score", string categorie = "")
+        public IActionResult Recherche(string sens = "desc", string q = "", string ordre = "sells_score", int categorie = 0)
         {
             string query = """
                 select 
@@ -83,7 +83,7 @@ namespace Mon_E_commerce.Controllers
                     or unaccent(lower(p.short_desc)) like '%' || unaccent(lower(@search)) || '%' 
                     or unaccent(lower(p.description)) like '%' || unaccent(lower(@search)) || '%'
                 )
-                and c."name" like lower('%' || @category || '%')
+                @category
                 order by @order @direction;
                 """;
 
@@ -101,10 +101,21 @@ namespace Mon_E_commerce.Controllers
 
             query = query.Replace("@order @direction", $"{orderColumn} {sens}");
 
+            if(categorie != 0)
+            {
+                query = query.Replace("@category", "and c.category_id = @category");
+            }
+            else
+            {
+                query = query.Replace("@category", "");
+            }
+
+            Console.WriteLine(query);
+
             List<Product> products;
             using (var connection = new NpgsqlConnection(_connectionString))
             {
-                products = connection.Query<Product, Models.Image, Category, Product>
+                products = connection.Query<Product, Image, Category, Product>
                 (
                     query,
                     (product, image, category) =>
