@@ -4,8 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Mon_E_commerce.Models;
 using Mon_E_commerce.ViewModels;
 using Npgsql;
-using System.Reflection.Metadata;
-using System.Xml;
 
 namespace Mon_E_commerce.Controllers
 {
@@ -13,11 +11,11 @@ namespace Mon_E_commerce.Controllers
     {
 
         private const string ValidateMessageKey = "ValidateMessage";
-        string _connexionString;
+        string _connectionString;
 
         public PanierController(IConfiguration configuration)
         {
-            _connexionString = configuration.GetConnectionString("Database")!;
+            _connectionString = configuration.GetConnectionString("Database")!;
         }
 
         [Authorize(Roles = "User")]
@@ -250,7 +248,7 @@ namespace Mon_E_commerce.Controllers
                 values (@id) returning cart_id;
                 """;
 
-            using (var connection = new NpgsqlConnection(_connexionString))
+            using (var connection = new NpgsqlConnection(_connectionString))
             {
                 connection.Open();
 
@@ -325,7 +323,7 @@ namespace Mon_E_commerce.Controllers
 
         private void CartUpdate(int productId, int quantity, int cartId, string updateProductQuery, string? insertProductQuery = null)
         {
-            using (var connection = new NpgsqlConnection(_connexionString))
+            using (var connection = new NpgsqlConnection(_connectionString))
             {
                 connection.Open();
                 using (var tran = connection.BeginTransaction())
@@ -379,7 +377,7 @@ namespace Mon_E_commerce.Controllers
                 delete from carts_products where cart_id_fk = @Cart_id
                 """;
 
-            using (var connection = new NpgsqlConnection(_connexionString))
+            using (var connection = new NpgsqlConnection(_connectionString))
             {
                 connection.Open();
                 using (var tran = connection.BeginTransaction())
@@ -433,7 +431,7 @@ namespace Mon_E_commerce.Controllers
 
             List<Product> products;
             Dictionary<int, int> quantities = [];
-            using (var connection = new NpgsqlConnection(_connexionString))
+            using (var connection = new NpgsqlConnection(_connectionString))
             {
                 products = connection.Query<Product, Image, int, Product>
                 (
