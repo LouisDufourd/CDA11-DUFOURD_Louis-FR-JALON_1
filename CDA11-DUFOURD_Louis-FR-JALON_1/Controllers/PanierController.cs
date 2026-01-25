@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mon_E_commerce.Models;
+using Mon_E_commerce.ViewModels;
 using Npgsql;
 using System.Reflection.Metadata;
 using System.Xml;
@@ -22,73 +23,20 @@ namespace Mon_E_commerce.Controllers
         [Authorize(Roles = "User")]
         public IActionResult Index()
         {
-            int cartId = 0;
+            var cart = new Cart();
             try
             {
                 var id = Convert.ToInt32(User.Identity!.Name);
-                cartId = GetCartId(id);
+                var cartId = GetCartId(id);
+                cart = GetCart(cartId);
             }
             catch (Exception e)
             {
                 Console.WriteLine(e);
                 Console.WriteLine(e.StackTrace);
-                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération des identifiant.";
+                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération du panier.";
                 return Redirect("/");
             }
-
-            string selectPanierQuery = """
-                select
-                    p.product_id,
-                    p."name",
-                    p.short_desc,
-                    i.image_id,
-                    i.url,
-                    cp.quantity
-                from carts_products cp
-                join products p on p.product_id = cp.product_id_fk
-                join images i on i.product_id_fk = p.product_id
-                where cp.cart_id_fk = @cartId;
-                """;
-
-            List<Product> products;
-            Dictionary<int, int> quantities = [];
-            using (var connection = new NpgsqlConnection(_connexionString))
-            {
-                products = connection.Query<Product, Image, int, Product>
-                (
-                    selectPanierQuery,
-                    (product, image, quantity) =>
-                    {
-                        if (image != null) 
-                        {
-                            product.Images.Add(image);
-                        }
-
-                        if(!quantities.ContainsKey(product.Product_id))
-                        {
-                            quantities.Add(product.Product_id, quantity);
-                        }
-
-                        return product;
-                    },
-                    new { cartId },
-                    splitOn: "image_id,quantity"
-                ).ToList();
-            }
-
-            products = products
-                    .GroupBy(p => p.Product_id)
-                    .Select(g =>
-                    {
-                        Product groupedProduct = g.First();
-                        groupedProduct.Images = g.Select(p => p.Images.Single()).ToList();
-                        return groupedProduct;
-                    }).ToList();
-
-            var cart = new Cart();
-
-            cart.Cart_id = cartId;
-            cart.Products = products.ToDictionary(c => c, c => quantities[c.Product_id]);
 
             return View(cart);
         }
@@ -237,9 +185,58 @@ namespace Mon_E_commerce.Controllers
         }
 
         [Authorize(Roles = "User")]
+        [HttpGet]
         public IActionResult Paiement()
         {
             return View();
+        }
+
+        [Authorize(Roles = "User")]
+        [HttpPost]
+        public IActionResult Paiement(PaiementViewModel viewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                if (!IsCorrectCardNumber(viewModel.CardNumber))
+                {
+                    ModelState.AddModelError("CardNumber", "Le numéro de carte bancaire est invalide.");
+                }
+                return View(viewModel);
+            }
+
+            var cart = new Cart();
+            try
+            {
+                var id = Convert.ToInt32(User.Identity!.Name);
+                var cartId = GetCartId(id);
+                cart = GetCart(cartId);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                Console.WriteLine(e.StackTrace);
+                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération du panier.";
+                return Redirect("/");
+            }
+
+            if (!IsPaiementValid())
+            {
+                ViewData[ValidateMessageKey] = "Le paiement à échouée";
+                return RedirectToAction("Index", "Panier");
+            }
+
+            try
+            {
+                CommandUpdate(cart);
+            }
+            catch (Exception e)
+            {
+                ViewData[ValidateMessageKey] = e.Message;
+                return RedirectToAction("Index", "Panier");
+            }
+
+            TempData[ValidateMessageKey] = "Le paiement à procéder avec succès";
+            return RedirectToAction("Index", "Commande");
         }
 
 
@@ -291,6 +288,41 @@ namespace Mon_E_commerce.Controllers
             }
         }
 
+        private bool IsCorrectCardNumber(string cardNumber)
+        {
+            if (!long.TryParse(cardNumber, out _))
+            {
+                return false;
+            }
+
+            var sum = 0;
+            var doesDouble = false;
+            for (int i = cardNumber.Length - 2; i >= 0; i--)
+            {
+                var digit = cardNumber[i];
+
+                if (doesDouble)
+                {
+                    var number = (int)(2 * char.GetNumericValue(digit));
+                    if (number > 9)
+                    {
+                        number -= 9;
+                    }
+                    sum += number;
+                }
+                else
+                {
+                    sum += (int)char.GetNumericValue(digit);
+                }
+
+                doesDouble = !doesDouble;
+            }
+
+            sum += (int)char.GetNumericValue(cardNumber[cardNumber.Length - 1]);
+
+            return sum % 10 == 0;
+        }
+
         private void CartUpdate(int productId, int quantity, int cartId, string updateProductQuery, string? insertProductQuery = null)
         {
             using (var connection = new NpgsqlConnection(_connexionString))
@@ -324,5 +356,125 @@ namespace Mon_E_commerce.Controllers
                 }
             }
         }
+
+        private void CommandUpdate(Cart cart)
+        {
+            // le chiffre 2 correspond au status payé
+            int orderStatusId = 2;
+            int userId = Convert.ToInt32(User.Identity!.Name);
+            string insertionErrorMessage = "Erreur lors de l'insertion des commandes le nombre de column modifier ne correspond pas au nombre attendu";
+
+            string insertCommandQuery = """
+                insert into orders 
+                (order_status_id_fk, user_id_fk)
+                values (@orderStatusId, @userId)
+                returning order_id;
+                """;
+            string insertCommandProductQuery = """
+                insert into orders_products
+                (order_id_fk, product_id_fk, quantity)
+                values (@order_id_fk, @product_id_fk, @quantity)
+                """;
+            string deleteCartQuery = """
+                delete from carts_products where cart_id_fk = @Cart_id
+                """;
+
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                connection.Open();
+                using (var tran = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        var orderId = connection.ExecuteScalar<int>(insertCommandQuery, new { orderStatusId, userId }, tran);
+
+                        var orderProducts = cart.Products.Select((keyValue) => new { order_id_fk = orderId, product_id_fk = keyValue.Key.Product_id, quantity = keyValue.Value });
+
+                        var rowUpdated = connection.Execute(insertCommandProductQuery, orderProducts, tran);
+                        if (rowUpdated != orderProducts.Count())
+                        {
+                            throw new Exception();
+                        }
+
+                        rowUpdated = connection.Execute(deleteCartQuery, new { cart.Cart_id }, tran);
+                        if (rowUpdated != cart.Products.Count())
+                        {
+                            throw new Exception();
+                        }
+
+                        tran.Commit();
+                    }
+                    catch (Exception e)
+                    {
+                        tran.Rollback();
+                        Console.WriteLine(e.Message);
+                        Console.WriteLine(e.StackTrace);
+                        throw new Exception("Erreur lors du processus d'insertion de commande");
+                    }
+                }
+            }
+        }
+
+        private Cart GetCart(int cartId)
+        {
+            string selectPanierQuery = """
+                select
+                    p.product_id,
+                    p."name",
+                    p.short_desc,
+                    i.image_id,
+                    i.url,
+                    cp.quantity
+                from carts_products cp
+                join products p on p.product_id = cp.product_id_fk
+                join images i on i.product_id_fk = p.product_id
+                where cp.cart_id_fk = @cartId;
+                """;
+
+            List<Product> products;
+            Dictionary<int, int> quantities = [];
+            using (var connection = new NpgsqlConnection(_connexionString))
+            {
+                products = connection.Query<Product, Image, int, Product>
+                (
+                    selectPanierQuery,
+                    (product, image, quantity) =>
+                    {
+                        if (image != null)
+                        {
+                            product.Images.Add(image);
+                        }
+
+                        if (!quantities.ContainsKey(product.Product_id))
+                        {
+                            quantities.Add(product.Product_id, quantity);
+                        }
+
+                        return product;
+                    },
+                    new { cartId },
+                    splitOn: "image_id,quantity"
+                ).ToList();
+            }
+
+            products = products
+                    .GroupBy(p => p.Product_id)
+                    .Select(g =>
+                    {
+                        Product groupedProduct = g.First();
+                        groupedProduct.Images = g.Select(p => p.Images.Single()).ToList();
+                        return groupedProduct;
+                    }).ToList();
+
+            var cart = new Cart
+            {
+                Cart_id = cartId,
+                Products = products.ToDictionary(c => c, c => quantities[c.Product_id])
+            };
+
+            return cart;
+        }
+
+        private bool IsPaiementValid() => new Random().Next() >= .5;
     }
 }

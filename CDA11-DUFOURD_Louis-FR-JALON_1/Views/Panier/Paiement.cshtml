@@ -1,3 +1,22 @@
 ﻿@model PaiementViewModel
 @{
 }
+
+<form asp-action="Paiement" asp-controller="Panier" method="post">
+    <div asp-validation-summary="All" class="text-danger validation-message"></div>
+    <div class="form">
+        <label asp-for="@Model.Name"></label>
+        <input asp-for="@Model.Name"/>
+
+        <label asp-for="@Model.CardNumber"></label>
+        <input asp-for="@Model.CardNumber"/>
+        
+        <label asp-for="@Model.Expiration"></label>
+        <input asp-for="@Model.Expiration"/>
+        
+        <label asp-for="@Model.CVC" ></label>
+        <input asp-for="@Model.CVC"/>
+        
+        <button type="submit" class="validation">Payer</button>
+    </div>
+</form>
