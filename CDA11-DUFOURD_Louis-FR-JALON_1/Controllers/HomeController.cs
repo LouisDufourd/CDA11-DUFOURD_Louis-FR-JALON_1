@@ -2,18 +2,15 @@ using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using Mon_E_commerce.Models;
 using Npgsql;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace Mon_E_commerce.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
         private readonly string _connectionString;
 
-        public HomeController(ILogger<HomeController> logger, IConfiguration configuration)
+        public HomeController(IConfiguration configuration)
         {
-            _logger = logger;
             _connectionString = configuration.GetConnectionString("Database");
 
             if(_connectionString == null)

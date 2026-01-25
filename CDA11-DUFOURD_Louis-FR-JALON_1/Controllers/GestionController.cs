@@ -8,13 +8,10 @@ namespace Mon_E_commerce.Controllers
 {
     public class GestionController : Controller
     {
-
-        private readonly ILogger<HomeController> _logger;
         private readonly string _connectionString;
 
-        public GestionController(ILogger<HomeController> logger, IConfiguration configuration)
+        public GestionController(IConfiguration configuration)
         {
-            _logger = logger;
             _connectionString = configuration.GetConnectionString("Database");
 
             if (_connectionString == null)

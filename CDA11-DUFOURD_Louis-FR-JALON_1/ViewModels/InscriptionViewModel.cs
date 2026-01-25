@@ -1,5 +1,4 @@
-﻿using Mon_E_commerce.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Mon_E_commerce.ViewModels
 {
