@@ -397,7 +397,7 @@ namespace Mon_E_commerce.Controllers
 
             return categories;
         }
-        public Image? CreateImage(IFormFile? image)
+        private Image? CreateImage(IFormFile? image)
         {
 
             if (image == null || image.Length < 0) return null;
