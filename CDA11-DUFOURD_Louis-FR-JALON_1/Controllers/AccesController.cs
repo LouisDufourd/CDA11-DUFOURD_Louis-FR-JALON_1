@@ -41,6 +41,7 @@ namespace Mon_E_commerce.Controllers
 
         // Clé pour les messages de validation
         private const string ValidateMessageKey = "ValidateMessage";
+        private const string ErrorMessageKey = "ErrorMessage";
 
         /// <summary>
         /// Constructeur de AccessController
@@ -206,7 +207,7 @@ namespace Mon_E_commerce.Controllers
                         catch (Exception e)
                         {
                             transaction.Rollback();
-                            ViewData[ValidateMessageKey] = $"Erreur lors du processus d'inscription, veuillez réessayer.\n{e.Message}";
+                            TempData[ErrorMessageKey] = $"Erreur lors du processus d'inscription, veuillez réessayer.\n{e.Message}";
                             return View(utilisateur); // Retourne la vue avec l'erreur
                         }
                         transaction.Commit();
@@ -218,7 +219,7 @@ namespace Mon_E_commerce.Controllers
                     {
                         transaction.Rollback();
                         // Si l'insertion échoue, affiche un message d'erreur
-                        ViewData[ValidateMessageKey] = "Erreur lors du processus d'inscription, veuillez réessayer.";
+                        TempData[ErrorMessageKey] = "Erreur lors du processus d'inscription, veuillez réessayer.";
                         return View(); // Retourne la vue avec l'erreur
                     }
                 }
@@ -272,7 +273,7 @@ namespace Mon_E_commerce.Controllers
             // Vérifie si le modèle est valide
             if (!ModelState.IsValid)
             {
-                ViewData[ValidateMessageKey] = "Email ou mot de passe invalide.";
+                TempData[ErrorMessageKey] = "Email ou mot de passe invalide.";
                 return View(viewModel);
             }
 
@@ -290,7 +291,7 @@ namespace Mon_E_commerce.Controllers
                 catch (InvalidOperationException)
                 {
                     // Si l'utilisateur n'existe pas
-                    ViewData[ValidateMessageKey] = "Email ou mot de passe incorrect.";
+                    TempData[ErrorMessageKey] = "Email ou mot de passe incorrect.";
 
                     return View();
                 }
@@ -424,7 +425,7 @@ namespace Mon_E_commerce.Controllers
                         if(rowUpdated != 1)
                         {
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = $"Erreur lors du processus de reinitialisation de mots de passe, veuillez réessayer.";
+                            TempData[ErrorMessageKey] = $"Erreur lors du processus de reinitialisation de mots de passe, veuillez réessayer.";
                             return RedirectToAction("Utilisateurs", "Gestion");
                         }
 
@@ -444,7 +445,7 @@ namespace Mon_E_commerce.Controllers
                         Console.WriteLine(e.Message);
                         Console.WriteLine(e.StackTrace);
                         tran.Rollback();
-                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de reinitialisation de mots de passe, veuillez réessayer.";
+                        TempData[ErrorMessageKey] = $"Erreur lors du processus de reinitialisation de mots de passe, veuillez réessayer.";
                         return RedirectToAction("Utilisateurs", "Gestion");
                     }
                 }

@@ -12,6 +12,7 @@ namespace Mon_E_commerce.Controllers
     public class ProduitController : Controller
     {
         private const string ValidateMessageKey = "ValidateMessage";
+        private const string ErrorMessageKey = "ErrorMessage";
         private string[] _permittedExtension = { ".jpeg", ".jpg", ".png", ".gif" };
         string _connexionString;
 
@@ -179,7 +180,7 @@ namespace Mon_E_commerce.Controllers
                         {
                             Console.WriteLine($"Il y a {updatedRow} de catégorie produit qui ont été mis à jour");
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = "Erreur lors de la modification du produit";
+                            TempData[ErrorMessageKey] = "Erreur lors de la modification du produit";
                             viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
                             return View("ProductEditor", viewModel);
                         }
@@ -190,7 +191,7 @@ namespace Mon_E_commerce.Controllers
                         {
                             Console.WriteLine($"Il y a {updatedRow} de produit qui ont été mis à jour");
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = "Erreur lors de la modification du produit";
+                            TempData[ErrorMessageKey] = "Erreur lors de la modification du produit";
                             viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
                             return View("ProductEditor", viewModel);
                         }
@@ -201,7 +202,7 @@ namespace Mon_E_commerce.Controllers
                         Console.WriteLine(e.Message);
                         Console.WriteLine(e.StackTrace);
                         tran.Rollback();
-                        ViewData[ValidateMessageKey] = "Erreur lors de la modification du produit";
+                        TempData[ErrorMessageKey] = "Erreur lors de la modification du produit";
                         viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
                         return View("ProductEditor", viewModel);
                     }
@@ -295,7 +296,7 @@ namespace Mon_E_commerce.Controllers
                             viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
                             images.ForEach(DeleteImage);
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
+                            TempData[ErrorMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
                             return View("ProductEditor", viewModel);
                         }
 
@@ -306,7 +307,7 @@ namespace Mon_E_commerce.Controllers
                             viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
                             images.ForEach(DeleteImage);
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
+                            TempData[ErrorMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
                             return View("ProductEditor", viewModel);
                         }
 
@@ -319,7 +320,7 @@ namespace Mon_E_commerce.Controllers
                         viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
                         images.ForEach(DeleteImage);
                         tran.Rollback();
-                        ViewData[ValidateMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
+                        TempData[ErrorMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
                         return View("ProductEditor", viewModel);
                     }
 
@@ -357,7 +358,7 @@ namespace Mon_E_commerce.Controllers
 
                         if (rowUpdated != 1)
                         {
-                            ViewData[ValidateMessageKey] = "Erreur lors du processus de suppréssion du produit, veuillez réessayer.";
+                            TempData[ErrorMessageKey] = "Erreur lors du processus de suppréssion du produit, veuillez réessayer.";
                             tran.Rollback();
                         }
 
@@ -371,7 +372,7 @@ namespace Mon_E_commerce.Controllers
                     {
                         Console.WriteLine(e.Message);
                         Console.WriteLine(e.StackTrace);
-                        ViewData[ValidateMessageKey] = "Erreur lors du processus de suppréssion du produit, veuillez réessayer.";
+                        TempData[ErrorMessageKey] = "Erreur lors du processus de suppréssion du produit, veuillez réessayer.";
                         tran.Rollback();
                     }
                 }

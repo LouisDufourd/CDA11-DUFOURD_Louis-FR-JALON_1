@@ -11,6 +11,7 @@ namespace Mon_E_commerce.Controllers
     {
 
         private const string ValidateMessageKey = "ValidateMessage";
+        private const string ErrorMessageKey = "ErrorMessage";
         string _connectionString;
 
         public PanierController(IConfiguration configuration)
@@ -32,7 +33,7 @@ namespace Mon_E_commerce.Controllers
             {
                 Console.WriteLine(e);
                 Console.WriteLine(e.StackTrace);
-                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération du panier.";
+                TempData[ErrorMessageKey] = "Erreur lors du procesus de récupération du panier.";
                 return Redirect("/");
             }
 
@@ -71,7 +72,7 @@ namespace Mon_E_commerce.Controllers
             {
                 Console.WriteLine(e);
                 Console.WriteLine(e.StackTrace);
-                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération des identifiant.";
+                TempData[ErrorMessageKey] = "Erreur lors du procesus de récupération des identifiant.";
                 return Redirect(returnUrl);
             }
 
@@ -81,7 +82,7 @@ namespace Mon_E_commerce.Controllers
             }
             catch (Exception e)
             {
-                ViewData[ValidateMessageKey] = e.Message;
+                TempData[ErrorMessageKey] = e.Message;
                 return Redirect(returnUrl);
             }
 
@@ -115,7 +116,7 @@ namespace Mon_E_commerce.Controllers
             {
                 Console.WriteLine(e);
                 Console.WriteLine(e.StackTrace);
-                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération des identifiants.";
+                TempData[ErrorMessageKey] = "Erreur lors du procesus de récupération des identifiants.";
                 return Redirect(returnUrl);
             }
 
@@ -125,7 +126,7 @@ namespace Mon_E_commerce.Controllers
             }
             catch (Exception e)
             {
-                ViewData[ValidateMessageKey] = e.Message;
+                TempData[ErrorMessageKey] = e.Message;
                 return Redirect(returnUrl);
             }
 
@@ -164,7 +165,7 @@ namespace Mon_E_commerce.Controllers
             {
                 Console.WriteLine(e);
                 Console.WriteLine(e.StackTrace);
-                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération des identifiant.";
+                TempData[ErrorMessageKey] = "Erreur lors du procesus de récupération des identifiant.";
                 return Redirect(returnUrl);
             }
 
@@ -174,7 +175,7 @@ namespace Mon_E_commerce.Controllers
             }
             catch (Exception e)
             {
-                ViewData[ValidateMessageKey] = e.Message;
+                TempData[ErrorMessageKey] = e.Message;
                 return Redirect(returnUrl);
             }
 
@@ -193,14 +194,16 @@ namespace Mon_E_commerce.Controllers
         [HttpPost]
         public IActionResult Paiement(PaiementViewModel viewModel)
         {
+            if (!IsCorrectCardNumber(viewModel.CardNumber))
+            {
+                ModelState.AddModelError("CardNumber", "Le numéro de carte bancaire est invalide.");
+            }
             if (!ModelState.IsValid)
             {
-                if (!IsCorrectCardNumber(viewModel.CardNumber))
-                {
-                    ModelState.AddModelError("CardNumber", "Le numéro de carte bancaire est invalide.");
-                }
                 return View(viewModel);
             }
+
+            
 
             var cart = new Cart();
             try
@@ -213,13 +216,13 @@ namespace Mon_E_commerce.Controllers
             {
                 Console.WriteLine(e);
                 Console.WriteLine(e.StackTrace);
-                ViewData[ValidateMessageKey] = "Erreur lors du procesus de récupération du panier.";
+                TempData[ErrorMessageKey] = "Erreur lors du procesus de récupération du panier.";
                 return Redirect("/");
             }
 
             if (!IsPaiementValid())
             {
-                ViewData[ValidateMessageKey] = "Le paiement à échouée";
+                TempData[ErrorMessageKey] = "Le paiement a échoué";
                 return RedirectToAction("Index", "Panier");
             }
 
@@ -229,11 +232,11 @@ namespace Mon_E_commerce.Controllers
             }
             catch (Exception e)
             {
-                ViewData[ValidateMessageKey] = e.Message;
+                TempData[ErrorMessageKey] = e.Message;
                 return RedirectToAction("Index", "Panier");
             }
 
-            TempData[ValidateMessageKey] = "Le paiement à procéder avec succès";
+            TempData[ValidateMessageKey] = "Le paiement a été effectué avec succès";
             return RedirectToAction("Index", "Commande");
         }
 
@@ -288,6 +291,7 @@ namespace Mon_E_commerce.Controllers
 
         private bool IsCorrectCardNumber(string cardNumber)
         {
+            cardNumber = cardNumber.Replace(" ", "");
             if (!long.TryParse(cardNumber, out _))
             {
                 return false;
@@ -473,6 +477,11 @@ namespace Mon_E_commerce.Controllers
             return cart;
         }
 
-        private bool IsPaiementValid() => new Random().Next() >= .5;
+        private bool IsPaiementValid()
+        {
+            var random = new Random().NextDouble();
+            Console.WriteLine(random);
+            return random >= .5;
+        }
     }
 }

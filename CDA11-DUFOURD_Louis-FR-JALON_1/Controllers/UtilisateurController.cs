@@ -10,6 +10,7 @@ namespace Mon_E_commerce.Controllers
     {
 
         private const string ValidateMessageKey = "ValidateMessage";
+        private const string ErrorMessageKey = "ErrorMessage";
         private string _connexionString;
 
         public UtilisateurController(IConfiguration configuration)
@@ -101,7 +102,7 @@ namespace Mon_E_commerce.Controllers
                         if (rowUpdated != 1)
                         {
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = "Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
+                            TempData[ErrorMessageKey] = "Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
                             return View("UserEditor", viewModel);
                         }
 
@@ -110,7 +111,7 @@ namespace Mon_E_commerce.Controllers
                         if (rowUpdated != 1)
                         {
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = "Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
+                            TempData[ErrorMessageKey] = "Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
                             return View("UserEditor", viewModel);
                         }
 
@@ -121,7 +122,7 @@ namespace Mon_E_commerce.Controllers
                         tran.Rollback();
                         Console.WriteLine(e.Message);
                         Console.WriteLine(e.StackTrace);
-                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
+                        TempData[ErrorMessageKey] = $"Erreur lors du processus de la modification de l'utilsateur, veuillez réessayer.";
                         return View("UserEditor", viewModel);
                     }
                 }
@@ -161,7 +162,7 @@ namespace Mon_E_commerce.Controllers
                         if(rowUpdated != 1)
                         {
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
+                            TempData[ErrorMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
                             return RedirectToAction("Utilisateurs", "Gestion");
                         }
 
@@ -170,7 +171,7 @@ namespace Mon_E_commerce.Controllers
                         if (rowUpdated != 1)
                         {
                             tran.Rollback();
-                            ViewData[ValidateMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
+                            TempData[ErrorMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
                             return RedirectToAction("Utilisateurs", "Gestion");
                         }
 
@@ -184,7 +185,7 @@ namespace Mon_E_commerce.Controllers
                         tran.Rollback();
                         Console.WriteLine(e.Message);
                         Console.WriteLine(e.StackTrace);
-                        ViewData[ValidateMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
+                        TempData[ErrorMessageKey] = $"Erreur lors du processus de la suppression de l'utilsateur, veuillez réessayer.";
                         return RedirectToAction("Utilisateurs", "Gestion");
                     }
                 }

@@ -9,6 +9,7 @@ namespace Mon_E_commerce.Controllers
     public class CommandeController : Controller
     {
         private const string ValidateMessageKey = "ValidateMessage";
+        private const string ErrorMessageKey = "ErrorMessage";
         string _connectionString;
 
         public CommandeController(IConfiguration configuration)
@@ -53,7 +54,7 @@ namespace Mon_E_commerce.Controllers
                 DeleteCommand(id);
             } catch (Exception e)
             {
-                ViewData[ValidateMessageKey] = e.Message;
+                TempData[ErrorMessageKey] = e.Message;
                 return RedirectToAction("Index", "Commande");
             }
 

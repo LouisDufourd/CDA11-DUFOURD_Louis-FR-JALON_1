@@ -14,7 +14,7 @@
         <div id="top">
             <a href="/" class="logo">
                 <img src="/images/dummy-64x64.png" alt="Logo Panier Chic">
-                <span>Panier Chic</span>
+                <span>Dummy Cart</span>
             </a>
 
             <h1 class="pageTitle">@ViewData["Title"]</h1>
@@ -67,9 +67,9 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
-            @if (ViewData.ContainsKey("ValidateMessage"))
+            @if (TempData.ContainsKey("ErrorMessage"))
             {
-                <p class="text-danger">@ViewData["ValidateMessage"]</p>
+                <p class="text-danger">@TempData["ErrorMessage"]</p>
             }
             @if (TempData.ContainsKey("ValidateMessage"))
             {

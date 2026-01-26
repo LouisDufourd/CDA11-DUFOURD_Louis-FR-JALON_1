@@ -1,7 +1,7 @@
 ﻿@model List<Product>
 
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Page d'accueil";
 }
 
 <div class="mainContainer">
@@ -14,7 +14,7 @@
                 @product.Short_desc
             </p>
             <data value="@product.Price" class="price">@product.Price€</data>
-            <a href="/Panier/Ajouter/@product.Product_id?return_url=@Url.Action("Index", "Home")" class="button">Ajouter au panier</a>
+            <a href="/Panier/Ajouter/@product.Product_id?return_url=/Home/Index" class="button">Ajouter au panier</a>
         </article>
     }
 </div>
