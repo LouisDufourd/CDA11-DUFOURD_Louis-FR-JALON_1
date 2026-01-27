@@ -1,3 +1,13 @@
 ﻿@model List<Order>
 @{
+    ViewData["Title"] = "Commandes";
+}
+
+@foreach(var order in Model)
+{
+    <article class="card">
+        <h2>Commande n°@order.Order_id</h2>
+        <p>@order.OrderStatus.Label</p>
+
+    </article>
 }
