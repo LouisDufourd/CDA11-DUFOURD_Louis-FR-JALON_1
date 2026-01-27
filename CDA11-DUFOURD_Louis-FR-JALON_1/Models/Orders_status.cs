@@ -9,6 +9,6 @@ namespace Mon_E_commerce.Models
 
         [Required(ErrorMessage = "Ce champ est obligatoire")]
         [StringLength(100, ErrorMessage = "Le label du status de la commande ne peut pas dépasser 100 charactères")]
-        public string label { get; set; }
+        public string Label { get; set; }
     }
 }
