@@ -2,10 +2,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Mon_E_commerce.Models;
+using Mon_E_commerce.ViewModels;
 using Npgsql;
 
 namespace Mon_E_commerce.Controllers
 {
+    [AutoValidateAntiforgeryToken]
     public class CommandeController : Controller
     {
         private const string ValidateMessageKey = "ValidateMessage";
@@ -21,8 +23,10 @@ namespace Mon_E_commerce.Controllers
         public IActionResult Index()
         {
             var userId = Convert.ToInt32(User.Identity!.Name);
-            var orders = GetOrders(userId);
-            return View(orders);
+
+            var viewModel = GetViewModels(userId);
+
+            return View(viewModel);
         }
 
         [Authorize(Roles = "User")]
@@ -51,7 +55,7 @@ namespace Mon_E_commerce.Controllers
 
             try
             {
-                DeleteCommand(id);
+                DeleteOrder(id);
             } catch (Exception e)
             {
                 TempData[ErrorMessageKey] = e.Message;
@@ -62,7 +66,7 @@ namespace Mon_E_commerce.Controllers
             return RedirectToAction("Index", "Commande");
         }
 
-        private void DeleteCommand(int id)
+        private void DeleteOrder(int id)
         {
             string deleteOrdersProducts = "delete from orders_products where order_id_fk = @id";
             string deleteOrder = "delete from order where order_id = @id";
@@ -173,36 +177,41 @@ namespace Mon_E_commerce.Controllers
             return order;
         }
 
-        private List<Order> GetOrders(int userId)
+        private List<CommandeViewModel> GetViewModels(int userId)
         {
             string selectOrdersQuery = """
-                select 
-                	o.order_id,
-                	os.order_status_id,
-                	os."label"
-                from orders o
+                select
+                    o.order_id,
+                    os."label",
+                    sum(p.price * op.quantity) as total_price
+                from orders_products op
+                join products p on p.product_id = op.product_id_fk
+                join orders o on o.order_id = op.order_id_fk
                 join orders_status os on os.order_status_id = o.order_status_id_fk
                 where o.user_id_fk = @userId
+                group by
+                    o.order_id,
+                    os."label";
                 """;
 
-            List<Order> orders;
+            List<CommandeViewModel> viewModels;
 
             using (var connection = new NpgsqlConnection(_connectionString))
             {
-                orders = connection.Query<Order, Orders_status, Order>(selectOrdersQuery, (order, orderStatus) =>
+                viewModels = connection.Query<int, string, decimal, CommandeViewModel>(selectOrdersQuery, (orderId, label, totalPrice) =>
                 {
-                    if (orderStatus != null)
+                    return new CommandeViewModel()
                     {
-                        order.OrderStatus = orderStatus;
-                    }
-
-                    return order;
+                        OrderId = orderId,
+                        Label = label,
+                        TotalPrice = totalPrice
+                    };
                 },
                 new { userId },
-                splitOn: "order_status_id"
+                splitOn: "label, total_price"
                 ).ToList();
 
-                return orders;
+                return viewModels;
             }
         }
     }

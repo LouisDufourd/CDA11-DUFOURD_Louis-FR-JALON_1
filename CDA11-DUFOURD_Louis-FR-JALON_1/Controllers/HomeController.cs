@@ -5,6 +5,7 @@ using Npgsql;
 
 namespace Mon_E_commerce.Controllers
 {
+    [AutoValidateAntiforgeryToken]
     public class HomeController : Controller
     {
         private readonly string _connectionString;

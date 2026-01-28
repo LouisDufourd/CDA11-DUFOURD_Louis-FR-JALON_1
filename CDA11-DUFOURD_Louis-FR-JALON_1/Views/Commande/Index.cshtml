@@ -1,4 +1,4 @@
-﻿@model List<Order>
+﻿@model List<CommandeViewModel>
 @{
     ViewData["Title"] = "Commandes";
 }
@@ -6,8 +6,9 @@
 @foreach(var order in Model)
 {
     <article class="card">
-        <h2>Commande n°@order.Order_id</h2>
-        <p>@order.OrderStatus.Label</p>
-
+        <h2>Commande n°@order.OrderId</h2>
+        <data value="@order.TotalPrice">@order.TotalPrice€</data>
+        <p>@order.Label</p>
+        <a asp-action="Supprimer" asp-controller="Commande" asp-route-id="@order.OrderId"><img src="~/images/delete.png"/></a>
     </article>
 }

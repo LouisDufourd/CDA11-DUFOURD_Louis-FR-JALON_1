@@ -9,6 +9,7 @@ using Npgsql;
 
 namespace Mon_E_commerce.Controllers
 {
+    [AutoValidateAntiforgeryToken]
     public class ProduitController : Controller
     {
         private const string ValidateMessageKey = "ValidateMessage";
