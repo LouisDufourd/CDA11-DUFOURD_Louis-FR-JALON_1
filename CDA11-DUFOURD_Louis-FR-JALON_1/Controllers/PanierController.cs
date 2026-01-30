@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Mon_E_commerce.Models;
 using Mon_E_commerce.ViewModels;
 using Npgsql;
+using System.Runtime.InteropServices;
 
 namespace Mon_E_commerce.Controllers
 {
@@ -91,6 +92,7 @@ namespace Mon_E_commerce.Controllers
             return Redirect(returnUrl);
         }
 
+        [Authorize(Roles = "User")]
         public IActionResult Enlever([FromRoute(Name = "id")] int productId, [FromQuery] int quantity = 1, [FromQuery] string? returnUrl = null)
         {
             if (returnUrl == null)
@@ -135,6 +137,7 @@ namespace Mon_E_commerce.Controllers
             return Redirect(returnUrl);
         }
 
+        [Authorize(Roles = "User")]
         public IActionResult Definir([FromRoute(Name = "id")] int productId, [FromQuery] int quantity, [FromQuery] string? returnUrl = null)
         {
             if (returnUrl == null)
@@ -203,8 +206,6 @@ namespace Mon_E_commerce.Controllers
             {
                 return View(viewModel);
             }
-
-            
 
             var cart = new Cart();
             try
@@ -482,7 +483,7 @@ namespace Mon_E_commerce.Controllers
         {
             var random = new Random().NextDouble();
             Console.WriteLine(random);
-            return random >= .5;
+            return random >= .2;
         }
     }
 }

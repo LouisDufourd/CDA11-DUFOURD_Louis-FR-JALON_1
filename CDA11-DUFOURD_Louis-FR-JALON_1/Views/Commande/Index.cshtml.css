@@ -1,3 +1,49 @@
-﻿.card {
+﻿.orders {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
 
+.card {
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    grid-template-rows: repeat(3, auto);
+    align-items: center;
+    gap: 0px 20px;
+    grid-template-areas:
+        "title deleteButton"
+        "price ."
+        "status .";
+    width: fit-content;
+
+    border: 1px solid black;
+    border-radius: 15px;
+    padding: 0px 10px 0px 10px;
+}
+
+.deleteButton {
+    grid-area: deleteButton;
+    width: fit-content;
+}
+
+.title {
+    grid-area: title;
+    width: fit-content;
+    cursor: pointer;
+}
+
+.status {
+    grid-area: status;
+    width: fit-content;
+    cursor: pointer;
+}
+
+.price {
+    grid-area: price;
+    width: fit-content;
+    cursor: pointer;
 }

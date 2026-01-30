@@ -69,7 +69,7 @@ namespace Mon_E_commerce.Controllers
         private void DeleteOrder(int id)
         {
             string deleteOrdersProducts = "delete from orders_products where order_id_fk = @id";
-            string deleteOrder = "delete from order where order_id = @id";
+            string deleteOrder = "delete from orders where order_id = @id";
 
             using (var connection = new NpgsqlConnection(_connectionString)) {
                 connection.Open();
@@ -103,8 +103,8 @@ namespace Mon_E_commerce.Controllers
             string selectUserIdQuery = """
                 select 
                     user_id_fk 
-                from order 
-                where order_id = @qorderId;
+                from orders
+                where order_id = @orderId;
                 """;
             int id;
             using (var connection = new NpgsqlConnection(_connectionString))
