@@ -66,6 +66,35 @@ a, a * {
     border-radius: 5px;
 }
 
+.text-info {
+    font-size: 1.2em;
+    padding: 10px;
+    margin: 10px;
+    background-color: #f7ff8f;
+    border: 1px dashed black;
+    border-radius: 5px;
+}
+
+.text-info p {
+    text-align: center;
+}
+
+.bottom {
+    position: fixed;
+    bottom: 0px;
+}
+
+
+.fixed-center {
+    left: 50%;
+    transform: translate(-50%);
+}
+
+.text-info button {
+    width: 100%;
+    font-size: 1.2em;
+}
+
 .text-danger li {
     text-align: center;
     list-style: none;
