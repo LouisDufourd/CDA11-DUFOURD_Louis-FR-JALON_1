@@ -99,8 +99,6 @@ a {
 }
 
 .data {
-    display: flex;
-    justify-content: center;
     overflow: hidden;
     font-family: Arial;
     font-size: 1.5em;
@@ -272,4 +270,9 @@ p:has(>.button-success) {
     text-decoration: none;
     color: black;
     font-size: 1.5em;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
 }

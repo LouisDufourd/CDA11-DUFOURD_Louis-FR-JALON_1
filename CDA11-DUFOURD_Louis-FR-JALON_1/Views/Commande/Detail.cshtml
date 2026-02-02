@@ -1,3 +1,38 @@
 ﻿@model Order
 @{
 }
+
+<div class="column">
+    <div>
+        <label for="orderId">Numéro de commande: </label>
+        <input type="number" id="orderId" name="orderId" value="@Model.Order_id" disabled>
+    </div>
+    <div>
+        <label for="orderStatus">Status de la commande: </label>
+        <input type="text" id="orderStatus" name="orderStatus" value="@Model.OrderStatus.Label" disabled>
+    </div>
+</div>
+
+<div class="data">
+    <table>
+        <thead>
+            <tr>
+                <th>Nom du produit</th>
+                <th>Vendeur du produit</th>
+                <th>Quantité acheter du produit</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var keyValue in Model.Products)
+            {
+                <tr>
+                    <td>@keyValue.Key.Name</td>
+                    <td>@keyValue.Key.Seller</td>
+                    <td>@keyValue.Value</td>
+                    <td><a asp-action="Index" asp-controller="Produit" asp-route-id="@keyValue.Key.Product_id">Detail</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
