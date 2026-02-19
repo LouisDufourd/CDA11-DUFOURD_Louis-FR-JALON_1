@@ -4,20 +4,23 @@
 }
 
 <form asp-action="Connexion" asp-controller="Acces" method="post">
-    <div asp-validation-summary="All" class="text-danger validation-message"></div>
     <div class="form">
-        <label asp-for="@Model.Email"></label>
-        <input asp-for="@Model.Email" />
-        <label asp-for="@Model.Password"></label>
-        <input asp-for="@Model.Password" type="password" />
-        <button type="submit" class="validation">Se connecter</button>
+        <div asp-validation-summary="All" class="errorMessage validation-message"></div>
+        <fieldset class="connection">
+            <legend>Connexion</legend>
+            <label asp-for="@Model.Email"></label>
+            <input asp-for="@Model.Email" />
+            <label asp-for="@Model.Password"></label>
+            <input asp-for="@Model.Password" type="password" />
+            <button type="submit" class="add">Se connecter</button>
+            @if (Context.Request.Query.ContainsKey("ReturnURL"))
+            {
+                <input type="hidden" name="ReturnURL" value="@Context.Request.Query["ReturnURL"]">
+            }
+            <a asp-action="Inscription" asp-controller="Acces" class="center">S'inscire</a>
+        </fieldset>
     </div>
-    @if (Context.Request.Query.ContainsKey("ReturnURL"))
-    {
-        <input type="hidden" name="ReturnURL" value="@Context.Request.Query["ReturnURL"]">
-    }
 </form>
-<a asp-action="Inscription" asp-controller="Acces" class="center">S'inscire</a>
 
 @section Scripts {
     @{

@@ -1,5 +1,6 @@
 ﻿@model List<User>
 @{
+    ViewData["Title"] = "Gestion des utlisateurs";
 }
 
 <div class="data center">
@@ -45,8 +46,8 @@
                         <td><span>Email verifier : </span><input type="checkbox" disabled /></td>
                     }
                     <td class="action">
-                        <a asp-action="Modifier" asp-controller="Utilisateur" asp-route-id="@user.User_id"><p>Modifier</p></a>
-                        <a asp-action="Supprimer" asp-controller="Utilisateur" asp-route-id="@user.User_id"><p>Supprimer</p></a>
+                        <a href="/Utilisateur/Modifier/@user.User_id" class="edit"><p>Modifier</p></a>
+                        <a href="/Utilisateur/Supprimer/@user.User_id" class="delete"><p>Supprimer</p></a>
                     </td>
                 </tr>
             }

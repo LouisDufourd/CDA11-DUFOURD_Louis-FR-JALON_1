@@ -1,28 +1,31 @@
 ﻿.form {
-    display: grid;
-    row-gap: 10px;
-    margin: 10px;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(11, 1fr);
-    grid-template-areas:
-        ". ."
-        ". ."
-        ". ."
-        ". ."
-        ". ."
-        ". ."
-        ". ."
-        ". ."
-        ". ."
-        ". ."
-        "validation validation";
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 1.5em;
+}
 
-    align-content: center;
+.form fieldset {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid black;
+    border-radius: 15px;
 }
 
 .validation {
-    grid-area: validation;
-    font-size:1em;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    border: 1px solid #28A745;
+    border-radius: 5px;
+    font-size: 1em;
+    color: #28A745;
+}
+
+.validation:hover {
+    background-color: #28A745;
+    border: 1px solid #28A745;
+    color: white;
 }
 
 .legal {

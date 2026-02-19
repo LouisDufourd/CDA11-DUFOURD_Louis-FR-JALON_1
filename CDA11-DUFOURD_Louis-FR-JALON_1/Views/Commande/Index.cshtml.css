@@ -5,6 +5,7 @@
     gap: 10px;
     justify-content: center;
     align-items: center;
+    padding-bottom: 10px;
 }
 
 .card {
@@ -19,15 +20,35 @@
         "price ."
         "status .";
     width: fit-content;
-
     border: 1px solid black;
     border-radius: 15px;
     padding: 0px 10px 0px 10px;
 }
 
-.deleteButton {
+.card:hover {
+    animation: zoom .5s ease;
+    scale: 102%;
+}
+
+.delete {
     grid-area: deleteButton;
+    display: flex;
+    justify-content: center;
+    align-content: center;
+    border: none;
+    border-radius: 50%;
     width: fit-content;
+    fill: #DC3545;
+}
+
+.delete svg {
+    height: 32px;
+    width: 32px;
+    margin: 5px;
+}
+
+.delete:hover {
+    fill: white;
 }
 
 .title {
@@ -46,4 +67,14 @@
     grid-area: price;
     width: fit-content;
     cursor: pointer;
+}
+
+@keyframes zoom {
+    0% {
+        scale: 100%;
+    }
+
+    100% {
+        scale: 102%;
+    }
 }

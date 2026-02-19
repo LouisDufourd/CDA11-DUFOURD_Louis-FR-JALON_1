@@ -1,0 +1,32 @@
+﻿.data {
+    margin-top:20px;
+}
+
+@media (min-width:1490px) {
+    a.detail {
+        text-decoration: none;
+        color: inherit;
+        border: none;
+        background: inherit;
+    }
+
+    a.detail:hover {
+        color: #17A2B8;
+    }
+}
+
+@media (max-width:1989px) {
+    .action {
+        justify-content: center;
+    }
+    .data {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+}
+
+.column * {
+    cursor: default;
+}

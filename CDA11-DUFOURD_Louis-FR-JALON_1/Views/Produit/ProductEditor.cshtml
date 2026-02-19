@@ -5,49 +5,50 @@
 }
 
 <form asp-action="@Model.Action" asp-controller="Produit" method="post" enctype="multipart/form-data">
-    <div asp-validation-summary="All" class="text-danger validation-message"></div>
+    <div asp-validation-summary="All" class="errorMessage validation-message"></div>
     <div class="form">
+        <div class="grid-item">
+            <label asp-for="@Model.Name"></label>
+            <input asp-for="@Model.Name" class="form-control" />
+        </div>
 
-        <label asp-for="@Model.Name"></label>
-        <input asp-for="@Model.Name" class="form-control" />
+        <div class="grid-item">
+            <label asp-for="@Model.Short_desc"></label>
+            <textarea asp-for="@Model.Short_desc" style="height:50px;" class="form-control"></textarea>
+        </div>
 
-        <label asp-for="@Model.Short_desc"></label>
-        <textarea asp-for="@Model.Short_desc" class="form-control"></textarea>
+        <div class="grid-item">
+            <label asp-for="@Model.Description"></label>
+            <textarea asp-for="@Model.Description" class="form-control"></textarea>
+        </div>
 
-        <label asp-for="@Model.Description"></label>
-        <textarea asp-for="@Model.Description" class="form-control"></textarea>
+        <div class="grid-item">
+            <label asp-for="@Model.Price"></label>
+            <input asp-for="@Model.Price" class="form-control" />
+        </div>
 
-        <label asp-for="@Model.Price"></label>
-        <input asp-for="@Model.Price" class="form-control" />
-
-        <label asp-for="@Model.Discount"></label>
-        <input asp-for="@Model.Discount" class="form-control" />
-
-        <label asp-for="@Model.Quantity"></label>
-        <input asp-for="@Model.Quantity" class="form-control" />
-
-        <label asp-for="@Model.Sells_score"></label>
-        <input asp-for="@Model.Sells_score" class="form-control" />
-
-        <label asp-for="@Model.Categories"></label>
-        <select asp-for="@Model.Categories">
-            @foreach (var category in Model.Categories)
-            {
-                if (category.Selected)
-                {
-                    <option value="@category.Value" selected>@category.Text</option>
-                }
-                else
-                {
-                    <option value="@category.Value">@category.Text</option>
-                }
-            }
-        </select>
-
-        <label asp-for="@Model.Images"></label>
-        <input asp-for="@Model.Images" multiple type="file" />
-
-        <input type="submit" class="validation" value="@Model.Action">
+        <div class="grid-item">
+            <label asp-for="@Model.Discount"></label>
+            <input asp-for="@Model.Discount" class="form-control" />
+        </div>
+        <div class="grid-item">
+            <label asp-for="@Model.Quantity"></label>
+            <input asp-for="@Model.Quantity" class="form-control" />
+        </div>
+        <div class="grid-item">
+            <label asp-for="@Model.Sells_score"></label>
+            <input asp-for="@Model.Sells_score" class="form-control" />
+        </div>
+        <div class="grid-item">
+            <label asp-for="@Model.Categories"></label>
+            <select asp-for="@Model.Categories" asp-items="@Model.SelectListItemsCategories"></select>
+        </div>
+        <div class="grid-item">
+            <label asp-for="@Model.Images"></label>
+            <input asp-for="@Model.Images" multiple type="file" />
+        </div>
+        
+        <input type="submit" class="button-success validation" value="@Model.Action">
     </div>
     <input type="hidden" asp-for="@Model.Product_id" />
 </form>

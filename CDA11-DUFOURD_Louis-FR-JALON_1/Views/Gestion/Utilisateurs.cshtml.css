@@ -1,0 +1,22 @@
+﻿@media (max-width:500px) {
+    .data td {
+        font-size: 0.8em;
+    }
+} 
+
+
+@media (min-width:1491px) {
+    .delete, .edit {
+        border: none;
+        color: black;
+        text-decoration: none;
+    }
+
+    .delete:hover {
+        color: #DC3545;
+    }
+
+    .edit:hover {
+        color: #FFC107;
+    }
+}

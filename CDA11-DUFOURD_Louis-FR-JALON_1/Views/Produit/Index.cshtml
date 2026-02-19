@@ -46,7 +46,7 @@
             <a asp-action="Modifier"
                asp-controller="Produit"
                asp-route-id="@Model.Product.Product_id"
-               class="product button"
+               class="product button edit"
             aria-label="lien pour modifier le produit @Model.Product.Name">Modifier</a>
         }
         else
@@ -55,7 +55,7 @@
             <a asp-action="Ajouter"
                asp-controller="Panier"
                asp-route-id="@Model.Product.Product_id"
-               class="product button"
+               class="product button add"
                aria-label="Ajouter @Model.Product.Name au panier">Ajouter au panier</a>
         }
 

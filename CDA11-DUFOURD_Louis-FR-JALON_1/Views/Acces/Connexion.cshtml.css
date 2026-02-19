@@ -1,17 +1,16 @@
-﻿.form {
-    display: grid;
-    row-gap: 10px;
+﻿.connection {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
     margin: 10px;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    grid-template-areas:
-        ". ."
-        ". ."
-        "validation validation";
-    align-content: center;
+    border-radius: 15px;
+    font-size: 1.2em;
+    min-width: 70%;
 }
 
-.validation {
-    grid-area: validation;
-    font-size: 1em;
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 1.2em;
 }

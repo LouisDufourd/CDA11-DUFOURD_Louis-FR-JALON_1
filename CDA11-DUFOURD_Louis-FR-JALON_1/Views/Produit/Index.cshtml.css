@@ -13,45 +13,45 @@
     scroll-marker-group: after;
 }
 
-    .carousel::-webkit-scrollbar {
-        display: none;
-    }
+.carousel::-webkit-scrollbar {
+    display: none;
+}
 
-    .carousel li {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        list-style-type: none;
-        flex: 0 0 100%;
-        scroll-snap-align: center;
-    }
+.carousel li {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    list-style-type: none;
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+}
 
-        .carousel li::scroll-marker {
-            content: attr(data-accName);
-            width: 16px;
-            height: 16px;
-            background-color: transparent;
-            border: 2px solid black;
-            border-radius: 50%;
-            overflow: hidden;
-            text-indent: 16px;
-        }
+.carousel li::scroll-marker {
+    content: attr(data-accName);
+    width: 16px;
+    height: 16px;
+    background-color: transparent;
+    border: 2px solid black;
+    border-radius: 50%;
+    overflow: hidden;
+    text-indent: 16px;
+}
 
-            .carousel li::scroll-marker:target-current {
-                background-color: #00000030;
-            }
+.carousel li::scroll-marker:target-current {
+    background-color: #00000030;
+}
 
-    .carousel img {
-        height: 100%;
-        max-width: 100%;
-        object-fit: cover;
-    }
+.carousel img {
+    height: 100%;
+    max-width: 100%;
+    object-fit: cover;
+}
 
-    .carousel::scroll-marker-group {
-        display: flex;
-        justify-content: center;
-        gap: 20px;
-    }
+.carousel::scroll-marker-group {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
 
 .content {
     padding: 10px;
@@ -60,19 +60,19 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(9,auto);
-
     gap: 0px 0px;
     grid-auto-flow: row;
     grid-template-areas:
-        "title title title"
-        "seller price price"
-        ". price price"
+        "title price price"
+        "title price price"
+        "seller . ."
         "description description description"
         "description description description"
         "description description description"
         "description description description"
         "button button button"
         "delivery . address";
+    align-items: center;
 }
 
 h3 {
@@ -116,12 +116,15 @@ h3 {
     display: grid;
     grid-template-columns: repeat(2, auto);
     grid-template-rows: repeat(2, 1fr);
-    gap: 0px 0px;
+    grid-column-gap: 15px;
     grid-auto-flow: row;
     grid-template-areas:
         "realPrice reducedPrice"
         "reduction reducedPrice";
     grid-area: price;
+    justify-self: end;
+    height: fit-content;
+    font-size: 1.2em;
 }
 
 .realPrice {
@@ -130,9 +133,9 @@ h3 {
     justify-content: end;
 }
 
-    .realPrice.barred {
-        text-decoration: line-through;
-    }
+.realPrice.barred {
+    text-decoration: line-through;
+}
 
 .reducedPrice {
     grid-area: reducedPrice;

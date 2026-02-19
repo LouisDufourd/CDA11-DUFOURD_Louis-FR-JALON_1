@@ -29,52 +29,64 @@
     padding: 5px;
 }
 
-    .card * {
-        cursor: pointer;
-    }
+.card:hover {
+    animation: zoom .5s ease;
+    scale: 102%;
+}
 
-    .card::-webkit-scrollbar {
-        display: none;
+@keyframes zoom {
+    0% {
+        scale: 100%;
     }
-
-    .card img {
-        grid-area: image;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
+    100% {
+        scale: 102%;
     }
+}
 
-    .card h2 {
-        display: flex;
-        margin: 0;
-        justify-content: center;
-        grid-area: title;
-    }
+.card * {
+    cursor: pointer;
+}
 
-    .card p {
-        grid-area: description;
-        margin: 0;
-    }
 
-    .card .button {
-        grid-area: addToCart;
-        border: 1px solid black;
-        border-radius: 5px;
-        box-shadow: none;
+.card::-webkit-scrollbar {
+    display: none;
+}
 
-        display: flex;
-        align-items: center;
-        text-decoration: none;
-        text-align: center;
-        color: black;
-    }
+.card img {
+    grid-area: image;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.card h2 {
+    display: flex;
+    margin: 0;
+    justify-content: center;
+    grid-area: title;
+}
+
+.card p {
+    grid-area: description;
+    margin: 0;
+}
+
+.card .button {
+    grid-area: addToCart;
+    border: 1px solid black;
+    border-radius: 5px;
+    box-shadow: none;
+
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    text-align: center;
+    color: black;
+}
 
 .price {
     grid-area: price;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-}
-
-.button {
 }

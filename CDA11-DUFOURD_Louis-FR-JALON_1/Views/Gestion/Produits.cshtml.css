@@ -1,0 +1,60 @@
+﻿@media (min-width:1490px) {
+    a.edit, a.delete, a.detail {
+        text-decoration: none;
+        color: inherit;
+        border: none;
+    }
+    a.delete p:hover {
+        color: #DC3545;
+    }
+
+    a.edit p:hover {
+        color: #FFC107;
+    }
+
+    a.detail p:hover {
+        color: #17A2B8;
+    }
+}
+
+@media (max-width:450px) {
+    a.delete, a.edit, a.detail {
+        border: none;
+        height: 48px;
+        width: 48px;
+        border-radius: 50%;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    a.delete p, a.edit p, a.detail p {
+        display: none;
+    }
+
+    a.edit svg {
+        height: 60%;
+        fill: #FFC107;
+    }
+
+    a.delete svg {
+        height: 80%;
+        fill: #DC3545;
+    }
+
+    a.detail svg {
+        height: 80%;
+        fill: #17A2B8;
+    }
+
+    a.delete:hover *, a.detail:hover *, a.edit:hover * {
+        fill: white;
+    }
+}
+
+@media (min-width:450px) {
+    a.edit svg, a.delete svg, a.detail svg {
+        display: none;
+    }
+}

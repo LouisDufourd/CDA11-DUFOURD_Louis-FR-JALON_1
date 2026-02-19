@@ -1,5 +1,7 @@
 ﻿@model Order
+
 @{
+    ViewData["Title"] = "Détail";
 }
 
 <div class="column">
@@ -11,6 +13,10 @@
         <label for="orderStatus">Status de la commande: </label>
         <input type="text" id="orderStatus" name="orderStatus" value="@Model.OrderStatus.Label" disabled>
     </div>
+    <div>
+        <label for="orderTotalPrice">Prix total de la commande: </label>
+        <input type="text" id="orderTotalPrice" name="orderTotalPrice" value="@Model.Total€" disabled>
+    </div>
 </div>
 
 <div class="data">
@@ -20,6 +26,7 @@
                 <th>Nom du produit</th>
                 <th>Vendeur du produit</th>
                 <th>Quantité acheter du produit</th>
+                <th>Prix du produit</th>
                 <th>Action</th>
             </tr>
         </thead>
@@ -27,10 +34,11 @@
             @foreach (var keyValue in Model.Products)
             {
                 <tr>
-                    <td>@keyValue.Key.Name</td>
-                    <td>@keyValue.Key.Seller</td>
-                    <td>@keyValue.Value</td>
-                    <td><a asp-action="Index" asp-controller="Produit" asp-route-id="@keyValue.Key.Product_id">Detail</a></td>
+                    <td><span class="theadInfo" hidden>Nom: </span><span>@keyValue.Key.Name</span></td>
+                    <td><span class="theadInfo" hidden>Vendeur: </span><span>@keyValue.Key.Seller</span></td>
+                    <td><span class="theadInfo" hidden>Quantité: </span><span>@keyValue.Value</span></td>
+                    <td><span class="theadInfo" hidden>Prix: </span><span>@keyValue.Key.Price€</span></td>
+                    <td class="action"><a href="/Produit/Index/@keyValue.Key.Product_id" class="detail"><p>Détail</p></a></td>
                 </tr>
             }
         </tbody>

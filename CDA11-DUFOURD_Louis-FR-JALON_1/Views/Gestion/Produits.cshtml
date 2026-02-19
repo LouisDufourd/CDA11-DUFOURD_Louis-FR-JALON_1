@@ -1,6 +1,7 @@
 ﻿@model List<Product>
 
 @{
+    ViewData["Title"] = "Gestion des produits";
 }
 
 
@@ -34,8 +35,24 @@
                     <td>@product.Sells_score</td>
                     <td>@product.Created_at</td>
                     <td class="action">
-                        <a asp-action="Modifier" asp-controller="Produit" asp-route-id="@product.Product_id"><p>Modifier</p></a>
-                        <a asp-action="Supprimer" asp-controller="Produit" asp-route-id="@product.Product_id"><p>Supprimer</p></a>
+                        <a href="/Produit/Modifier/@product.Product_id" class="edit">
+                            <svg>
+                                <use xlink:href="/images/svg/pencil.svg" />
+                            </svg>
+                            <p>Modifier</p>
+                        </a>
+                        <a href="/Produit/Supprimer/@product.Product_id" class="delete">
+                            <svg>
+                                <use xlink:href="/images/svg/delete.svg"/>
+                            </svg>
+                            <p>Supprimer</p>
+                        </a>
+                        <a href="/Produit/Index/@product.Product_id" class="detail">
+                            <svg>
+                                <use xlink:href="/images/svg/info.svg"/>
+                            </svg>
+                            <p>Détail</p>
+                        </a>
                     </td>
                 </tr>
             }

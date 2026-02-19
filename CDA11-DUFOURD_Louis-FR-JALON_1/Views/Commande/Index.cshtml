@@ -9,7 +9,7 @@
         <article class="card" onclick="window.location.href='@Url.Action("Detail", "Commande", new { id = order.OrderId })'">
             <h2 class="title">Commande n°@order.OrderId</h2>
             <data class="price" value="@order.TotalPrice">@order.TotalPrice€</data>
-            <div class="deleteButton"><a asp-action="Supprimer" asp-controller="Commande" asp-route-id="@order.OrderId"><img src="~/images/delete32x32.png" /></a></div>
+            <a class="delete" href="/Commande/Supprimer/@order.OrderId"><svg><use xlink:href="/images/svg/delete.svg"></use></svg></a>
             <p class="status">@order.Label</p>
         </article>
     }

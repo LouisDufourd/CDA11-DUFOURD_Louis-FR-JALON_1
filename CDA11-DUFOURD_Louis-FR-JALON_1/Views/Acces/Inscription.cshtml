@@ -5,52 +5,60 @@
 }
 
 <form asp-action="Inscription" asp-controller="Acces" method="post">
-    <div asp-validation-summary="All" class="text-danger validation-message"></div>
+    <div asp-validation-summary="All" class="errorMessage"></div>
     <div class="form">
 
-        <label asp-for="@Model.Name"></label>
-        <input asp-for="@Model.Name" class="form-control" />
+        <fieldset id="user">
+            <legend>Utilisateur</legend>
+            <label asp-for="@Model.Name"></label>
+            <input asp-for="@Model.Name" class="form-control" />
 
-        <label asp-for="@Model.Firstname"></label>
-        <input asp-for="@Model.Firstname" class="form-control" />
+            <label asp-for="@Model.Firstname"></label>
+            <input asp-for="@Model.Firstname" class="form-control" />
 
-        <label asp-for="@Model.Email"></label>
-        <input asp-for="@Model.Email" class="form-control" />
+            <label asp-for="@Model.Email"></label>
+            <input asp-for="@Model.Email" class="form-control" />
 
-        <label asp-for="@Model.Password"></label>
-        <input asp-for="@Model.Password" class="form-control" type="password" />
+            <label asp-for="@Model.Password"></label>
+            <input asp-for="@Model.Password" class="form-control" type="password" />
 
-        <label asp-for="@Model.ConfirmMotDePasse"></label>
-        <input asp-for="@Model.ConfirmMotDePasse" class="form-control" type="password" />
+            <label asp-for="@Model.ConfirmMotDePasse"></label>
+            <input asp-for="@Model.ConfirmMotDePasse" class="form-control" type="password" />
+        </fieldset>
 
-        <label asp-for="@Model.Street_number"></label>
-        <input asp-for="@Model.Street_number" class="form-control" type="text" />
+        <fieldset id="address">
+            <legend>Addresse</legend>
+            <label asp-for="@Model.Street_number"></label>
+            <input asp-for="@Model.Street_number" class="form-control" type="text" />
 
-        <label asp-for="@Model.Street_name"></label>
-        <input asp-for="@Model.Street_name" class="form-control" type="text" />
+            <label asp-for="@Model.Street_name"></label>
+            <input asp-for="@Model.Street_name" class="form-control" type="text" />
 
-        <label asp-for="@Model.City"></label>
-        <input asp-for="@Model.City" class="form-control" type="text" />
+            <label asp-for="@Model.City"></label>
+            <input asp-for="@Model.City" class="form-control" type="text" />
 
-        <label asp-for="@Model.Postcode"></label>
-        <input asp-for="@Model.Postcode" class="form-control" type="text" />
+            <label asp-for="@Model.Postcode"></label>
+            <input asp-for="@Model.Postcode" class="form-control" type="text" />
 
-        <label asp-for="@Model.Country"></label>
-        <input asp-for="@Model.Country" class="form-control" type="text" />
-
-        <button type="submit" class="validation">S'inscrire</button>
-    </div>
-    <div>
-        <input asp-for="@Model.CGV" class="form-control" type="checkbox" />
-        <label asp-for="@Model.CGV">J'accepte les <a href="/cgv"> conditions générales de ventes</a></label>
-    </div>
-    <div>
-        <input asp-for="@Model.RGPD" class="form-control" type="checkbox" />
-        <label asp-for="@Model.RGPD">J'accepte le <a href="/rgpd">règlement général sur la protection des données</a></label>
+            <label asp-for="@Model.Country"></label>
+            <input asp-for="@Model.Country" class="form-control" type="text" />
+        </fieldset>
+        <fieldset id="conditions">
+            <legend>Conditions</legend>
+            <div>
+                <input asp-for="@Model.CGV" class="form-control" type="checkbox" />
+                <label asp-for="@Model.CGV">J'accepte les <a href="/cgv"> conditions générales de ventes</a></label>
+            </div>
+            <div>
+                <input asp-for="@Model.RGPD" class="form-control" type="checkbox" />
+                <label asp-for="@Model.RGPD">J'accepte le <a href="/rgpd">règlement général sur la protection des données</a></label>
+            </div>
+        </fieldset>
+        <button type="submit" class="add">S'inscrire</button>
+        <a class="center" asp-action="Connexion" asp-controller="Acces">Se connecter</a>
     </div>
 </form>
     
-<a class="center" asp-action="Connexion" asp-controller="Acces">Se connecter</a>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
