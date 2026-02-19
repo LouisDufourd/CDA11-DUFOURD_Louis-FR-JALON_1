@@ -366,7 +366,6 @@ namespace Mon_E_commerce.Controllers
             // le chiffre 2 correspond au status payé
             int orderStatusId = 2;
             int userId = Convert.ToInt32(User.Identity!.Name);
-            string insertionErrorMessage = "Erreur lors de l'insertion des commandes le nombre de column modifier ne correspond pas au nombre attendu";
 
             string insertCommandQuery = """
                 insert into orders 
@@ -376,8 +375,8 @@ namespace Mon_E_commerce.Controllers
                 """;
             string insertCommandProductQuery = """
                 insert into orders_products
-                (order_id_fk, product_id_fk, quantity)
-                values (@order_id_fk, @product_id_fk, @quantity)
+                (order_id_fk, product_id_fk, quantity, price)
+                values (@order_id_fk, @product_id_fk, @quantity, @price)
                 """;
             string deleteCartQuery = """
                 delete from carts_products where cart_id_fk = @Cart_id
@@ -392,7 +391,14 @@ namespace Mon_E_commerce.Controllers
                     {
                         var orderId = connection.ExecuteScalar<int>(insertCommandQuery, new { orderStatusId, userId }, tran);
 
-                        var orderProducts = cart.Products.Select((keyValue) => new { order_id_fk = orderId, product_id_fk = keyValue.Key.Product_id, quantity = keyValue.Value });
+                        var orderProducts = cart.Products.Select(
+                            (keyValue) => 
+                            new { 
+                                order_id_fk = orderId, 
+                                product_id_fk = keyValue.Key.Product_id, 
+                                quantity = keyValue.Value, 
+                                price = keyValue.Key.Price * (1 - (keyValue.Key.Discount / 100)) 
+                            });
 
                         var rowUpdated = connection.Execute(insertCommandProductQuery, orderProducts, tran);
                         if (rowUpdated != orderProducts.Count())
@@ -426,6 +432,8 @@ namespace Mon_E_commerce.Controllers
                     p.product_id,
                     p."name",
                     p.short_desc,
+                    p.price,
+                    p.discount,
                     i.image_id,
                     i.url,
                     cp.quantity

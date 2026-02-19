@@ -2,7 +2,7 @@
 
 namespace Mon_E_commerce.Models
 {
-    public class Orders_status
+    public class OrdersStatus
     {
         [Required(ErrorMessage = "Ce champ est obligatoire")]
         public int Orders_status_id { get; set; }

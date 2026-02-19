@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Folder Include="wwwroot\images\svg\" />
     <Folder Include="wwwroot\images\products\" />
   </ItemGroup>
 

@@ -77,8 +77,8 @@ namespace Mon_E_commerce.Controllers
                 c.category_id, c."name"
                 from products p 
                 join images i on i.product_id_fk = p.product_id
-                join products_categories pc on pc.product_id_fk = p.product_id
-                join categories c on c.category_id = pc.category_id_fk
+                left join products_categories pc on pc.product_id_fk = p.product_id
+                left join categories c on c.category_id = pc.category_id_fk
                 where (
                     unaccent(lower(p."name")) like '%' || unaccent(lower(@search)) || '%' 
                     or unaccent(lower(p.short_desc)) like '%' || unaccent(lower(@search)) || '%' 

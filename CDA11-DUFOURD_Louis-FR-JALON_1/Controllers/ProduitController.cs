@@ -87,8 +87,8 @@ namespace Mon_E_commerce.Controllers
                     category_id,
                     c.name
                 from products p
-                join products_categories pc on pc.product_id_fk = p.product_id
-                join categories c on c.category_id = pc.category_id_fk
+                left join products_categories pc on pc.product_id_fk = p.product_id
+                left join categories c on c.category_id = pc.category_id_fk
                 where product_id = @id;
                 """;
 
@@ -107,12 +107,24 @@ namespace Mon_E_commerce.Controllers
                 }, new {id = id},
                 splitOn: "category_id");
 
-                product = products.GroupBy(p => p.Product_id).Select(g =>
+                if(products.Count() == 0)
                 {
-                    Product groupedLivre = g.First();
-                    groupedLivre.Categories = g.Select(p => p.Categories.SingleOrDefault()).DistinctBy((categorie) => categorie.Category_id).ToList()!;
-                    return groupedLivre;
-                }).First();
+                    return RedirectToAction("Produits", "Gestion");
+                }
+
+                if(products.Count() != 1)
+                {
+                    product = products.GroupBy(p => p.Product_id).Select(g =>
+                    {
+                        Product groupedLivre = g.First();
+                        groupedLivre.Categories = g.Select(p => p.Categories.SingleOrDefault()).DistinctBy((categorie) => categorie.Category_id).ToList()!;
+                        return groupedLivre;
+                    }).FirstOrDefault(products.First());
+                }
+                else
+                {
+                    product = products.First();
+                }
             }
 
             viewModel.Product_id = product.Product_id;
@@ -125,7 +137,16 @@ namespace Mon_E_commerce.Controllers
             viewModel.Quantity = product.Quantity;
             viewModel.Sells_score = product.Sells_score;
 
-            viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString(), product.Categories.Contains(categorie, new CategoryComparer()))).ToList();
+            viewModel.SelectListItemsCategories = GetCategories()
+                .Select(
+                    categorie => new SelectListItem(
+                        categorie.Name, 
+                        categorie.Category_id.ToString(), 
+                        product.Categories
+                            .Select((categorie) => categorie.Category_id)
+                            .Contains(categorie.Category_id)
+                     )
+                ).ToList();
 
             return View("ProductEditor", viewModel);
         }
@@ -136,8 +157,9 @@ namespace Mon_E_commerce.Controllers
         {
             if(!ModelState.IsValid)
             {
-                viewModel.Categories = GetCategories().Select(category => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
-                return View("UserEditor", viewModel);
+                var categories = GetCategories();
+                viewModel.SelectListItemsCategories = categories.Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
+                return View("ProductEditor", viewModel);
             }
 
             string deleletProductsCategoriesQuery = """
@@ -170,10 +192,11 @@ namespace Mon_E_commerce.Controllers
                     try
                     {
                         connection.Execute(deleletProductsCategoriesQuery, viewModel, tran);
+                        
                         var updatedRow = connection.Execute
                         (
                             insertProductCategoriesQuery, 
-                            viewModel.Categories.Select(category => new { product_id = viewModel.Product_id, category_id = int.Parse(category.Value) }),
+                            viewModel.Categories.Select(category => new { product_id = viewModel.Product_id, category_id = category }),
                             tran
                         );
 
@@ -182,7 +205,8 @@ namespace Mon_E_commerce.Controllers
                             Console.WriteLine($"Il y a {updatedRow} de catégorie produit qui ont été mis à jour");
                             tran.Rollback();
                             TempData[ErrorMessageKey] = "Erreur lors de la modification du produit";
-                            viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
+                            var categories = GetCategories();
+                            viewModel.SelectListItemsCategories = categories.Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
                             return View("ProductEditor", viewModel);
                         }
 
@@ -193,7 +217,8 @@ namespace Mon_E_commerce.Controllers
                             Console.WriteLine($"Il y a {updatedRow} de produit qui ont été mis à jour");
                             tran.Rollback();
                             TempData[ErrorMessageKey] = "Erreur lors de la modification du produit";
-                            viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
+                            var categories = GetCategories();
+                            viewModel.SelectListItemsCategories = categories.Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
                             return View("ProductEditor", viewModel);
                         }
 
@@ -204,7 +229,8 @@ namespace Mon_E_commerce.Controllers
                         Console.WriteLine(e.StackTrace);
                         tran.Rollback();
                         TempData[ErrorMessageKey] = "Erreur lors de la modification du produit";
-                        viewModel.Categories = GetCategories().Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
+                        var categories = GetCategories();
+                        viewModel.SelectListItemsCategories = categories.Select((category) => new SelectListItem(category.Name, category.Category_id.ToString())).ToList();
                         return View("ProductEditor", viewModel);
                     }
                 } 
@@ -219,7 +245,7 @@ namespace Mon_E_commerce.Controllers
         public IActionResult Ajouter()
         {
             var viewModel = new ProductEditorViewModel("Ajouter");
-            viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+            viewModel.SelectListItemsCategories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
 
             return View("ProductEditor", viewModel);
         }
@@ -230,7 +256,7 @@ namespace Mon_E_commerce.Controllers
         {
             if (!ModelState.IsValid)
             {
-                viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                viewModel.SelectListItemsCategories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
                 return View("ProductEditor", viewModel);
             }
 
@@ -242,7 +268,7 @@ namespace Mon_E_commerce.Controllers
 
                     if (string.IsNullOrEmpty(ext) || !_permittedExtension.Contains(ext))
                     {
-                        viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                        viewModel.SelectListItemsCategories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
                         ModelState.AddModelError("Images", $"Ce type de fichier n'est pas accepté ({ext})");
                         return View("ProductEditor", viewModel);
                     }
@@ -294,18 +320,18 @@ namespace Mon_E_commerce.Controllers
 
                         if (rowUpdated != images.Count())
                         {
-                            viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                            viewModel.SelectListItemsCategories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
                             images.ForEach(DeleteImage);
                             tran.Rollback();
                             TempData[ErrorMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
                             return View("ProductEditor", viewModel);
                         }
 
-                        rowUpdated = connection.Execute(insertProductsCategories, viewModel.Categories.Select(category => new { Category = category.Value, Product_id_fk = id }).ToList(), tran);
+                        rowUpdated = connection.Execute(insertProductsCategories, viewModel.SelectListItemsCategories.Select(category => new { Category = category.Value, Product_id_fk = id }).ToList(), tran);
 
-                        if (rowUpdated != viewModel.Categories.Count())
+                        if (rowUpdated != viewModel.SelectListItemsCategories.Count())
                         {
-                            viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                            viewModel.SelectListItemsCategories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
                             images.ForEach(DeleteImage);
                             tran.Rollback();
                             TempData[ErrorMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";
@@ -318,7 +344,7 @@ namespace Mon_E_commerce.Controllers
                     {
                         Console.WriteLine(e.Message);
                         Console.WriteLine(e.StackTrace);
-                        viewModel.Categories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
+                        viewModel.SelectListItemsCategories = GetCategories().Select(categorie => new SelectListItem(categorie.Name, categorie.Category_id.ToString())).ToList();
                         images.ForEach(DeleteImage);
                         tran.Rollback();
                         TempData[ErrorMessageKey] = "Erreur lors du processus d'insertion du nouveau produit.";

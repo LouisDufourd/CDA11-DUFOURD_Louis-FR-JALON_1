@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Mon_E_commerce.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace Mon_E_commerce.ViewModels
@@ -40,7 +41,9 @@ namespace Mon_E_commerce.ViewModels
         public int Quantity { get; set; }
 
         [Display(Name = "Catégories")]
-        public List<SelectListItem> Categories { get; set; } = [];
+        public List<int> Categories { get; set; }
+
+        public List<SelectListItem> SelectListItemsCategories { get; set; }
 
         [Display(Name = "Images")]
         public List<IFormFile> Images { get; set; } = [];
@@ -56,6 +59,7 @@ namespace Mon_E_commerce.ViewModels
 
         public ProductEditorViewModel()
         {
+            SelectListItemsCategories = new();
         }
     }
 }

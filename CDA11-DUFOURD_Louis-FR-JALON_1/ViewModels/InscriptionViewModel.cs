@@ -6,8 +6,8 @@ namespace Mon_E_commerce.ViewModels
     {
         [Display(Name = "Numéro de rue")]
         [Required(ErrorMessage = "Le numéro de rue est obligatoire")]
-        [StringLength(10, ErrorMessage = "Le numéro de la rue ne peut pas dépasser 10 charactères")]
-        public string Street_number { get; set; }
+        [Range(0, 9999999999, ErrorMessage = "Veuillez entrez un nombre valide")]
+        public int Street_number { get; set; }
 
         [Display(Name = "Nom de rue")]
         [Required(ErrorMessage = "Le nom de rue est obligatoire")]
@@ -42,6 +42,7 @@ namespace Mon_E_commerce.ViewModels
         [Display(Name = "Mots de passe")]
         [Required(ErrorMessage = "Le mots de passe est obligatoire")]
         [StringLength(100, ErrorMessage = "Le mot de passe ne peut pas dépasser 100 charactères")]
+        [MinLength(6, ErrorMessage = "Le mot de passe ne peut pas être inferieur à 6 charactères")]
         public string Password { get; set; }
 
         [Display(Name = "Email")]

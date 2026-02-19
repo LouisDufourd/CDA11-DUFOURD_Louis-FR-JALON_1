@@ -24,7 +24,7 @@ namespace Mon_E_commerce.Controllers
         {
             var userId = Convert.ToInt32(User.Identity!.Name);
 
-            var viewModel = GetViewModels(userId);
+            var viewModel = GetUserOrders(userId);
 
             return View(viewModel);
         }
@@ -33,7 +33,7 @@ namespace Mon_E_commerce.Controllers
         public IActionResult Detail(int id)
         {
             var userId = Convert.ToInt32(User.Identity!.Name);
-            var order = GetOrder(id);
+            var order = GetOrderDetail(id);
 
             if(order.User_id_fk != userId)
             {
@@ -115,69 +115,7 @@ namespace Mon_E_commerce.Controllers
             return id;
         }
 
-        private Order GetOrder(int orderId)
-        {
-            string selectOrdersQuery = """
-                select 
-                	o.order_id,
-                    o.user_id_fk,
-                    os.order_status_id,
-                    os."label",
-                    p.product_id,
-                    p."name",
-                    p.price,
-                    p.discount,
-                    p.seller,
-                    p.sells_score,
-                    p.short_desc,
-                    op.quantity
-                from orders o
-                join orders_status os on os.order_status_id = o.order_status_id_fk
-                join orders_products op on op.order_id_fk = o.order_id
-                join products p on op.product_id_fk = p.product_id
-                where o.order_id = @orderId
-                """;
-
-            Order order;
-            List<Product> products = [];
-            Dictionary<int, int> quantities = [];
-
-            using (var connection = new NpgsqlConnection(_connectionString))
-            {
-                List<Order> orders = connection.Query<Order, Orders_status, Product, int, Order>(selectOrdersQuery, (order, orderStatus, product, quantity) =>
-                {
-                    if (orderStatus != null)
-                    {
-                        order.OrderStatus = orderStatus;
-                    }
-
-                    if (product != null)
-                    {
-                        products.Add(product);
-                        quantities.Add(product.Product_id, quantity);
-                    }
-
-                    return order;
-                },
-                new { orderId },
-                splitOn: "order_status_id,product_id,quantity"
-                ).ToList();
-
-                order = orders
-                    .GroupBy(o => o.Order_id)
-                    .Select(g =>
-                    {
-                        Order groupedProduct = g.First();
-                        groupedProduct.Products = products.Select((product) => new KeyValuePair<Product, int>(product, quantities[product.Product_id])).ToDictionary();
-                        return groupedProduct;
-                    })
-                    .First();
-            }
-
-            return order;
-        }
-
-        private List<CommandeViewModel> GetViewModels(int userId)
+        private List<CommandeViewModel> GetUserOrders(int userId)
         {
             string selectOrdersQuery = """
                 select
@@ -213,6 +151,70 @@ namespace Mon_E_commerce.Controllers
 
                 return viewModels;
             }
+        }
+
+        private Order GetOrderDetail(int orderId)
+        {
+            string selectOrdersQuery = """
+                select 
+                	o.order_id,
+                    o.user_id_fk,
+                    os."label",
+                    p.product_id,
+                    p."name",
+                    p.seller,
+                    op.quantity,
+                    op.price
+                from orders o
+                join orders_status os on os.order_status_id = o.order_status_id_fk
+                join orders_products op on op.order_id_fk = o.order_id
+                join products p on op.product_id_fk = p.product_id
+                where o.order_id = @orderId
+                """;
+
+            Order order;
+            List<Product> products = [];
+            Dictionary<int, int> quantities = [];
+
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                List<Order> orders = connection.Query<Order, OrdersStatus, Product, int, decimal, Order>(selectOrdersQuery, (order, orderStatus, product, quantity, price) =>
+                {
+                    if (orderStatus != null)
+                    {
+                        order.OrderStatus = orderStatus;
+                    }
+
+                    if (product != null)
+                    {
+                        if(price != 0m)
+                        {
+                            product.Price = price;
+                        }
+
+                        products.Add(product);
+                        quantities.Add(product.Product_id, quantity);
+                    }
+
+                    return order;
+                },
+                new { orderId },
+                splitOn: "label,product_id,quantity,price"
+                ).ToList();
+
+                order = orders
+                    .GroupBy(o => o.Order_id)
+                    .Select(g =>
+                    {
+                        Order groupedProduct = g.First();
+                        groupedProduct.Products = products.Select((product) => new KeyValuePair<Product, int>(product, quantities[product.Product_id])).ToDictionary();
+                        groupedProduct.Total = products.Select((product) => product.Price * quantities[product.Product_id]).Sum();
+                        return groupedProduct;
+                    })
+                    .First();
+            }
+
+            return order;
         }
     }
 }
