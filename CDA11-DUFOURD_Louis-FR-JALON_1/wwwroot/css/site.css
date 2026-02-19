@@ -1,32 +1,13 @@
 ﻿html {
-    font-size: 14px;
-}
-
-@media (min-width: 768px) {
-    html {
-        font-size: 16px;
-    }
-}
-
-:root {
-    font-family: Arial;
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
     position: relative;
     min-height: 100%;
 }
 
 :root, head, body {
     font-size: 1rem;
-}
-
-body {
-    margin-bottom: 60px;
+    font-family: Arial;
+    box-sizing: border-box;
+    cursor: default
 }
 
 .container {
@@ -35,35 +16,15 @@ body {
 }
 
 main {
-    max-width: 100vw;
+    padding-top: 5px;
+    max-width: 100%;
     min-width: fit-content;
-}
-
-* {
-    cursor: default
+    overflow: hidden;
 }
 
 a, a * {
     cursor: pointer;
     font-size: 1em;
-}
-
-.text-danger {
-    font-size: 1.2em;
-    padding: 10px;
-    margin: 10px;
-    background-color: #FF000030;
-    border: 1px dotted black;
-    border-radius: 5px;
-}
-
-.text-success {
-    font-size: 1.2em;
-    padding: 10px;
-    margin: 10px;
-    background-color: #00FF0030;
-    border: 1px dotted black;
-    border-radius: 5px;
 }
 
 .text-info {
@@ -86,6 +47,7 @@ a, a * {
 
 
 .fixed-center {
+    position: fixed;
     left: 50%;
     transform: translate(-50%);
 }
@@ -93,12 +55,6 @@ a, a * {
 .text-info button {
     width: 100%;
     font-size: 1.2em;
-}
-
-.text-danger li {
-    text-align: center;
-    list-style: none;
-    width: inherit;
 }
 
 .center {
@@ -110,172 +66,101 @@ a {
     color: blue;
 }
 
-    a.product {
-        color: black;
-        text-decoration: none;
-    }
-
-    .data th,
-    .data td {
-        border: 1px solid #ddd;
-        padding: 8px;
-        width: fit-content;
-        text-align: center;
-    }
-
-.data .action p {
-    margin: 0;
+a.product {
+    color: black;
+    text-decoration: none;
 }
 
-.data {
-    overflow: hidden;
-    font-family: Arial;
-    font-size: 1.5em;
+a.delete, button.delete {
+    border: 1px solid #DC3545;
+    color: #DC3545;
 }
 
-    .data table {
-        max-width: 100%;
-        table-layout: auto;
-    }
+a.delete:hover, button.delete:hover {
+    background-color: #DC3545;
+    color: white;
+}
 
-    .data input[type="checkbox"] {
-        width: 20px;
-        height: 20px;
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        background-color: #e0e0e0;
-        border: 1px solid #ccc;
-        border-radius: 3px;
-        cursor: pointer;
-        position: relative;
-        margin: 10px;
-    }
+a.detail, button.detail {
+    border: 1px solid #17A2B8;
+    color: #17A2B8;
+}
 
-        /* Change the background color when checkbox is checked */
-        .data input[type="checkbox"]:checked {
-            background-color: #4CAF50;
-            border: 1px solid #4CAF50;
-        }
+a.detail:hover, button.detail:hover {
+    background-color: #17A2B8;
+    color: white;
+}
 
-            /* Add a check mark when checked */
-            .data input[type="checkbox"]:checked::after {
-                content: "✓";
-                color: white;
-                font-weight: bolder;
-                position: absolute;
-                left: 5px;
-                top: 1px;
-                width: 6px;
-                height: 12px;
-            }
+a.edit, button.edit {
+    border: 1px solid #FFC107;
+    color: #FFC107;
+}
 
-        .data input[type="checkbox"]:not(:checked)::after {
-            content: "X";
-            color: white;
-            text-align: center;
-            font-weight: bolder;
-            position: absolute;
-            left: 5px;
-            top: 1px;
-            width: 6px;
-            height: 12px;
-        }
+a.edit:hover, button.edit:hover {
+    background-color: #FFC107;
+    color: white;
+}
 
-        .data input[type="checkbox"]:not(:checked) {
-            background-color: red;
-            border-color: red;
-        }
+a.add, button.add {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    border: 1px solid #28A745;
+    border-radius: 5px;
+    font-size: 1em;
+    color: #28A745;
+    background-color: white;
+}
 
-    .data span {
-        display: none;
-    }
-
-    .data .action a {
-        text-decoration: none;
-        color: black;
-    }
-
-@media screen and (max-width:1440px) {
-    .data thead {
-        display: none
-    }
-
-    .data tbody {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-    }
-
-    .data tr {
-        display: flex;
-        flex-direction: column;
-        border: 1px solid black;
-        border-radius: 5px;
-        width: 90%;
-    }
-
-    .data span {
-        display: block;
-    }
-
-    .data th,
-    .data td {
-        display: flex;
-        align-items:center;
-        border: none;
-        text-align: left;
-        padding: 2px;
-    }
-
-    .data input[type="checkbox"] {
-        margin: 2px;
-    }
-
-    .data .action {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .data .action a {
-        font-size: 1.2em;
-        text-decoration: none;
-        color: black;
-        border: 1px solid black;
-        border-radius: 5px;
-        padding: 5px;
-        margin: 5px;
-    }
+a.add:hover, button.add:hover {
+    background-color: #28A745;
+    border: 1px solid #28A745;
+    color: white;
 }
 
 .product.button {
     grid-area: button;
     font-size: 1.5em;
-    color: black;
-    border: 1px solid black;
-    border-radius: 5px;
     text-align: center;
 }
 
-a.button-success {
-    font-size: 1.5em;
+a.button-success, input.button-success, button.button-success {
+    font-size: 1em;
     text-decoration: none;
     font-weight: bold;
     text-align: center;
-    color: black;
-    border: 1px solid black;
+    color: #28A745;
+    border: 1px solid #28A745;
     border-radius: 5px;
     padding: 5px 0px 5px 0px;
     margin: 5px 0px 5px 0px;
     width: 100%;
+    background-color: white;
 }
 
-a.button-success:hover {
-    border: 1px solid green;
-    background-color: green;
+a.button-success:hover, input.button-success:hover, button.button-success:hover {
+    border: 1px solid #28A745;
+    background-color: #28A745;
+    color: white;
+}
+
+a.button-primary, input.button-primary, button.button-primary {
+    font-size: 1em;
+    text-decoration: none;
+    font-weight: bold;
+    text-align: center;
+    color: #007bff;
+    border: 1px solid #007bff;
+    border-radius: 5px;
+    padding: 5px 0px 5px 0px;
+    margin: 5px 0px 5px 0px;
+    width: 100%;
+    background-color: white;
+}
+
+a.button-primary:hover, input.button-primary:hover, button.button-primary:hover {
+    border: 1px solid #007bff;
+    background-color: #007bff;
     color: white;
 }
 
@@ -304,4 +189,89 @@ p:has(>.button-success) {
 .column {
     display: flex;
     flex-direction: column;
+}
+
+.connection input {
+    font-size: 1em;
+    border: 1px solid black;
+    border-radius: 5px;
+}
+
+.form input {
+    font-size: 1em;
+    border: 1px solid black;
+    border-radius: 5px;
+}
+
+.errorMessage {
+    position: sticky;
+    top: 0px;
+}
+
+.validation-summary-valid {
+    display:none;
+}
+
+.errorMessage ul {
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    color: #721c24;
+}
+
+.errorMessage li {
+    list-style: none;
+    padding: .5rem;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+p.errorMessage {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: .5rem;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.successMessage {
+    position: sticky;
+    top: 0px
+}
+
+p.successMessage {
+    border: 1px solid #c3e6cb;
+    background-color: #d4edda;
+    color: #155724;
+    padding: .5rem;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+input[type='text'], input[type=email], input[type=number], input[type=password], input[type=search] {
+    padding: 5px 0px 5px 10px;
+    cursor: text;
+    height: fit-content;
+}
+
+input[type='radio'], input[type=checkbox], input[type=button], input[type=submit], button, a, label[for] {
+    cursor: pointer;
+}
+
+fieldset {
+    border: 1px solid black;
+}
+
+.grid-item label {
+    display:flex;
+    align-items: center;
+    height: fit-content;
 }

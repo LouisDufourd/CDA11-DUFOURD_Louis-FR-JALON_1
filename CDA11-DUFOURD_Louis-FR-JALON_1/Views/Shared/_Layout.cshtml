@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
     <!--<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />-->
+    <link rel="stylesheet" href="~/css/table.css"/>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/navbar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CDA11-DUFOURD_Louis-FR-JALON_1.styles.css" />
@@ -70,11 +71,11 @@
             <partial name="_CookieConsentPartial" />
             @if (TempData.ContainsKey("ErrorMessage"))
             {
-                <p class="text-danger">@TempData["ErrorMessage"]</p>
+                <p class="errorMessage">@TempData["ErrorMessage"]</p>
             }
             @if (TempData.ContainsKey("ValidateMessage"))
             {
-                <p class="text-success">@TempData["ValidateMessage"]</p>
+                <p class="successMessage">@TempData["ValidateMessage"]</p>
             }
             @RenderBody()
         </main>

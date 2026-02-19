@@ -8,7 +8,6 @@ getUserNames()
 burgerButton.addEventListener('click', () => navbar())
 filterButton.addEventListener('click', () => filter())
 sensCheckbox.addEventListener('change', () => sens())
-window.addEventListener('resize', () => resize())
 
 function navbar() {
     const menu = document.getElementById('menu')
