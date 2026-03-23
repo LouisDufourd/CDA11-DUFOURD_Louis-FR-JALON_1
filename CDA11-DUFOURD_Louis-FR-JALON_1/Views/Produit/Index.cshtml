@@ -52,10 +52,8 @@
         else
         {
 
-            <a asp-action="Ajouter"
-               asp-controller="Panier"
-               asp-route-id="@Model.Product.Product_id"
-               class="product button add"
+            <a href="/Panier/Ajouter/@Model.Product.Product_id?returnUrl=/Panier"
+               class="product button button-success"
                aria-label="Ajouter @Model.Product.Name au panier">Ajouter au panier</a>
         }
 
