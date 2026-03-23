@@ -14,7 +14,14 @@
                 @product.Short_desc
             </p>
             <data value="@product.Price" class="price">@product.Price€</data>
-            <a href="/Panier/Ajouter/@product.Product_id?return_url=/Home/Index" class="button">Ajouter au panier</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a href="/Produit/Modifier/@product.Product_id" class="button edit">Modifier le produit</a>
+            }
+            else
+            {
+                <a href="/Panier/Ajouter/@product.Product_id?returnUrl=/Home/Index" class="button button-success">Ajouter au panier</a>
+            }
         </article>
     }
 </div>
