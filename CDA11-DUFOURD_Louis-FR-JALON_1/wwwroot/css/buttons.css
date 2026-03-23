@@ -1,0 +1,37 @@
+﻿a.button-success, input.button-success, button.button-success {
+    font-size: 1em;
+    text-decoration: none;
+    font-weight: bold;
+    text-align: center;
+    color: #28A745;
+    border: 1px solid #28A745;
+    border-radius: 5px;
+    padding: 5px 0px 5px 0px;
+    margin: 5px 0px 5px 0px;
+    background-color: white;
+}
+
+a.button-success:hover, input.button-success:hover, button.button-success:hover {
+    border: 1px solid #28A745;
+    background-color: #28A745;
+    color: white;
+}
+
+a.button-primary, input.button-primary, button.button-primary {
+    font-size: 1em;
+    text-decoration: none;
+    font-weight: bold;
+    text-align: center;
+    color: #007bff;
+    border: 1px solid #007bff;
+    border-radius: 5px;
+    padding: 5px 0px 5px 0px;
+    margin: 5px 0px 5px 0px;
+    background-color: white;
+}
+
+a.button-primary:hover, input.button-primary:hover, button.button-primary:hover {
+    border: 1px solid #007bff;
+    background-color: #007bff;
+    color: white;
+}
