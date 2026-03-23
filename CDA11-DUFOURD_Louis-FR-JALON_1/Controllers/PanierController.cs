@@ -43,7 +43,7 @@ namespace Mon_E_commerce.Controllers
         }
 
         [Authorize(Roles = "User")]
-        public IActionResult Ajouter([FromRoute(Name = "id")] int productId, [FromQuery] int quantity = 1, [FromQuery] string? returnUrl = null)
+        public IActionResult Ajouter([FromRoute(Name = "id")] int productId, [FromQuery] int quantity = 1, string? returnUrl = null)
         {
             if (returnUrl == null)
             {
@@ -334,21 +334,13 @@ namespace Mon_E_commerce.Controllers
                 connection.Open();
                 using (var tran = connection.BeginTransaction())
                 {
+                    var rowModified = connection.Execute(updateProductQuery, new { quantity, productId, cartId }, tran);
                     try
                     {
-                        var rowModified = connection.Execute(updateProductQuery, new { quantity, productId, cartId }, tran);
                         if (rowModified == 0 && insertProductQuery != null)
                         {
                             rowModified = connection.Execute(insertProductQuery, new { productId, cartId, quantity }, tran);
                         }
-
-                        if (rowModified != 1)
-                        {
-                            tran.Rollback();
-                            throw new Exception("Erreur lors du processus d'ajout de produit.");
-                        }
-
-                        tran.Commit();
                     }
                     catch (Exception e)
                     {
@@ -357,6 +349,14 @@ namespace Mon_E_commerce.Controllers
                         tran.Rollback();
                         throw new Exception("Erreur lors du processus d'ajout de produit.");
                     }
+
+                    if (rowModified != 1)
+                    {
+                        tran.Rollback();
+                        throw new Exception("Erreur lors du processus d'ajout de produit.");
+                    }
+
+                    tran.Commit();
                 }
             }
         }
