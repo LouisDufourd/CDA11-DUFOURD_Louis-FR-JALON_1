@@ -551,7 +551,7 @@ namespace Mon_E_commerce.Controllers
             using var smtp = new SmtpClient(_SmtpServerIp, _SmtpServerPort)
             {
                 Credentials = new NetworkCredential(_SmtpServerUsername, _SmtpServerPassword),
-                EnableSsl = true
+                EnableSsl = false
             };
             await smtp.SendMailAsync(mail);
         }
