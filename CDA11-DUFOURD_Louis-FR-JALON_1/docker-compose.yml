@@ -21,15 +21,14 @@ services:
     ports:
       - 8083:8080
   dummyshop:
-    build:
-      dockerfile: ./CDA11-DUFOURD_Louis-FR-JALON_1/Dockerfile
-      context: ..
     container_name: dummyshop-app
+    image: ghcr.io/louisdufourd/cda11-dufourd_louis-fr-jalon_1:latest
     environment:
       ConnectionStrings__Database: Server=postgresql;database=ecom;uid=website;Pwd=CuL2p3meU8jp9A8GJVhu;Port=5432
       ConnectionStrings__TokenKey: OFo8c7rBRtPRwyPFxvYQs0tgGaXQgDI2
-      ConnectionStringd__InitializationVector: A0VptPYv6gCuIBr9
+      ConnectionStrings__InitializationVector: A0VptPYv6gCuIBr9
       ConnectionStrings__SmtpServer__Ip: smtp
+      ConnectionStrings__SmtpServer__Username: "app@testmail.com"
       ConnectionStrings__SmtpServer__Port: "1025"
       ConnectionStrings__SmtpServer__Password: fromage
       ConnectionStrings__Application__Url: dummyshop
@@ -37,5 +36,3 @@ services:
       ConnectionStrings__Application__Email: "app@testmail.com" 
     ports:
       - 80:8080
-        
-    
