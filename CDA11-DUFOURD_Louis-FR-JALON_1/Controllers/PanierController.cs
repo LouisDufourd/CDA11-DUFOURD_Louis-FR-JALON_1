@@ -11,7 +11,6 @@ namespace Mon_E_commerce.Controllers
     [AutoValidateAntiforgeryToken]
     public class PanierController : Controller
     {
-
         private const string ValidateMessageKey = "ValidateMessage";
         private const string ErrorMessageKey = "ErrorMessage";
         string _connectionString;
@@ -427,6 +426,35 @@ namespace Mon_E_commerce.Controllers
 
         private Cart GetCart(int cartId)
         {
+            (List<Product> products, Dictionary<int, int> quantities) = GetCartProducts(cartId);
+
+            products = products
+                    .GroupBy(p => p.Product_id)
+                    .Select(g =>
+                    {
+                        Product groupedProduct = g.First();
+                        groupedProduct.Images = g.Select(p => p.Images.Single()).ToList();
+                        return groupedProduct;
+                    }).ToList();
+
+            var cart = new Cart
+            {
+                Cart_id = cartId,
+                Products = products.ToDictionary(c => c, c => quantities[c.Product_id])
+            };
+
+            return cart;
+        }
+
+        private bool IsPaiementValid()
+        {
+            var random = new Random().NextDouble();
+            Console.WriteLine(random);
+            return random >= .2;
+        }
+
+        private Tuple<List<Product>, Dictionary<int, int>> GetCartProducts(int cartId)
+        {
             string selectPanierQuery = """
                 select
                     p.product_id,
@@ -467,31 +495,9 @@ namespace Mon_E_commerce.Controllers
                     new { cartId },
                     splitOn: "image_id,quantity"
                 ).ToList();
+
+                return new Tuple<List<Product>, Dictionary<int, int>>(products, quantities);
             }
-
-            products = products
-                    .GroupBy(p => p.Product_id)
-                    .Select(g =>
-                    {
-                        Product groupedProduct = g.First();
-                        groupedProduct.Images = g.Select(p => p.Images.Single()).ToList();
-                        return groupedProduct;
-                    }).ToList();
-
-            var cart = new Cart
-            {
-                Cart_id = cartId,
-                Products = products.ToDictionary(c => c, c => quantities[c.Product_id])
-            };
-
-            return cart;
-        }
-
-        private bool IsPaiementValid()
-        {
-            var random = new Random().NextDouble();
-            Console.WriteLine(random);
-            return random >= .2;
         }
     }
 }

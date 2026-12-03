@@ -262,13 +262,13 @@ namespace Mon_E_commerce.Controllers
         [HttpGet]
         public IActionResult Connexion()
         {
+            Console.WriteLine("test");
             var viewModel = new ConnexionViewModel();
             
             return View(viewModel);
         }
 
         [HttpPost]
-
         public async Task<IActionResult> Connexion([FromForm] ConnexionViewModel viewModel, [FromForm] string? ReturnUrl = null)
         {
             // Vérifie si le modèle est valide

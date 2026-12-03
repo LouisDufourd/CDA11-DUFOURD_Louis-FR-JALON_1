@@ -1,0 +1,41 @@
+﻿version: '3.4'
+services:
+  postgresql:
+    image: postgres:latest
+    container_name: database
+    environment:
+      POSTGRES_DB: ecom
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: CuL2p3meU8jp9A8GJVhu
+    volumes:
+      - ./initdb.d:/docker-entrypoint-initdb.d
+  smtp:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    ports:
+      - 1025:1025
+      - 1110:1110
+      - 8025:8025
+  adminer:
+    image: adminer
+    ports:
+      - 8083:8080
+  dummyshop:
+    build:
+      dockerfile: ./CDA11-DUFOURD_Louis-FR-JALON_1/Dockerfile
+      context: ..
+    container_name: dummyshop-app
+    environment:
+      ConnectionStrings__Database: Server=postgresql;database=ecom;uid=website;Pwd=CuL2p3meU8jp9A8GJVhu;Port=5432
+      ConnectionStrings__TokenKey: OFo8c7rBRtPRwyPFxvYQs0tgGaXQgDI2
+      ConnectionStringd__InitializationVector: A0VptPYv6gCuIBr9
+      ConnectionStrings__SmtpServer__Ip: smtp
+      ConnectionStrings__SmtpServer__Port: "1025"
+      ConnectionStrings__SmtpServer__Password: fromage
+      ConnectionStrings__Application__Url: dummyshop
+      ConnectionStrings__Application__Port: "5184"
+      ConnectionStrings__Application__Email: "app@testmail.com" 
+    ports:
+      - 80:8080
+        
+    
