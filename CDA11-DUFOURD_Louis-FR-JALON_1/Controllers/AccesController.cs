@@ -199,7 +199,7 @@ namespace Mon_E_commerce.Controllers
 
                         try
                         {
-                            sendMail(
+                            SendMailAsync(
                                 utilisateur.Email,
                                 "Confirmation de votre adresse email",
                                 $"<a href=\"{builder.Uri.ToString()}\">Confirmer votre email</a>"
@@ -430,7 +430,7 @@ namespace Mon_E_commerce.Controllers
                             return RedirectToAction("Utilisateurs", "Gestion");
                         }
 
-                        sendMail(
+                        SendMailAsync(
                             email,
                             "Réinitialisation de votre mots de passe",
                             $"""
@@ -536,7 +536,7 @@ namespace Mon_E_commerce.Controllers
             return encrypted;
         }
 
-        private void sendMail(string receiverEmail, string subject, string body)
+        private async void SendMailAsync(string receiverEmail, string subject, string body)
         {
             var mail = new MailMessage();
             mail.From = new MailAddress(_SenderEmail);
@@ -548,7 +548,7 @@ namespace Mon_E_commerce.Controllers
             using (var smtp = new SmtpClient(_SmtpServerIp, _SmtpServerPort))
             {
                 smtp.Credentials = new NetworkCredential(_SenderEmail, _SmtpServerPassword);
-                smtp.EnableSsl = false;
+                smtp.EnableSsl = true;
                 smtp.Send(mail);
             }
         }
