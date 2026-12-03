@@ -31,6 +31,8 @@ namespace Mon_E_commerce.Controllers
         private string _SmtpServerIp;
         // Port du serveur SMTP
         private int _SmtpServerPort;
+        //Nom d'utilisateur du server SMTP
+        private string _SmtpServerUsername;
         // Mot De passe du serveur SMTP
         private string _SmtpServerPassword;
         // URL du serveur de l'application
@@ -78,6 +80,7 @@ namespace Mon_E_commerce.Controllers
             // Récupération des paramètres du serveur SMTP depuis la configuration
             _SmtpServerIp = configuration.GetConnectionString("SmtpServer:Ip")!;
             _SmtpServerPort = Convert.ToInt32(configuration.GetConnectionString("SmtpServer:Port"));
+            _SmtpServerUsername = configuration.GetConnectionString("SmtpServer:Username")!;
             _SmtpServerPassword = configuration.GetConnectionString("SmtpServer:Password")!;
             if (_SmtpServerIp == null || _SmtpServerPort == 0 || _SmtpServerPassword == null)
             {
@@ -536,7 +539,7 @@ namespace Mon_E_commerce.Controllers
             return encrypted;
         }
 
-        private async void SendMailAsync(string receiverEmail, string subject, string body)
+        private async Task SendMailAsync(string receiverEmail, string subject, string body)
         {
             var mail = new MailMessage();
             mail.From = new MailAddress(_SenderEmail);
@@ -545,12 +548,12 @@ namespace Mon_E_commerce.Controllers
             mail.Body = body;
             mail.IsBodyHtml = true;
 
-            using (var smtp = new SmtpClient(_SmtpServerIp, _SmtpServerPort))
+            using var smtp = new SmtpClient(_SmtpServerIp, _SmtpServerPort)
             {
-                smtp.Credentials = new NetworkCredential(_SenderEmail, _SmtpServerPassword);
-                smtp.EnableSsl = true;
-                smtp.Send(mail);
-            }
+                Credentials = new NetworkCredential(_SmtpServerUsername, _SmtpServerPassword),
+                EnableSsl = true
+            };
+            await smtp.SendMailAsync(mail);
         }
 
         private UriBuilder CreateBuilder(string path, string query)
